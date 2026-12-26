@@ -1,20 +1,20 @@
 {
   "app": "xuexi-leyuan",
-  "version": 1,
+  "version": 2,
   "minBoot": 1,
-  "notes": "第一版：四科各 5 关 40 题",
+  "notes": "冒险地图、6 种小游戏、奖章墙、错题复习和每日 5 分钟复习",
   "files": {
     "style.css": {
-      "size": 6631,
-      "sha256": "1d70657bfc9fda1cc46a472a474615e3e721c8cf53fa3160f170cc4d2f0a8fdc"
+      "size": 13797,
+      "sha256": "eb59e18653d1f700e6e3e87a19ad25bb764557771605a6d990c3ea694550a8c2"
     },
     "data.js": {
-      "size": 31760,
-      "sha256": "12098927e41bc04fc011447b1713ddc426db3ca916e764e206231c5b9b209065"
+      "size": 40229,
+      "sha256": "cd7ce76fc449a461877bfe6eac03648bdf086efc02090507dbb37c40c6de34dd"
     },
     "app.js": {
-      "size": 23879,
-      "sha256": "9fcff55b5fc2cd710b1aeeb0c460cbbc314d0c6a012b6f847e61a2f76e155b04"
+      "size": 45237,
+      "sha256": "89ffc57cbd93e05e2e8fda3d6d0e296e89ad8fb663a5d4b1658b0350f608ccae"
     }
   }
 }
