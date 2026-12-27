@@ -1,4 +1,4 @@
-/* 学习乐园 第5版 · 四年级四科冒险
+/* 学习乐园 第6版 · 四年级四科冒险
  * 冒险地图、小熊猫乐乐、多种小游戏、连对、奖章、错题间隔复习、每日 5 分钟复习。
  * 不收集任何信息，进度只保存在本机浏览器里。
  */
@@ -121,6 +121,10 @@
     { id: 'review1', icon: '📅', name: '复习小标兵', desc: '完成一次今日复习' },
     { id: 'review3', icon: '🗓️', name: '坚持 3 天', desc: '3 天都做了今日复习' },
     { id: 'master5', icon: '🧠', name: '错题克星', desc: '掌握 5 道错题' },
+    {id:'fruit',icon:'🍑',name:'小小园丁',desc:'在云朵花园收获一个果子'},
+    {id:'orchard',icon:'🦋',name:'蝴蝶的朋友',desc:'收获三种不同的果子'},
+    {id:'cases-chinese',icon:'🔎',name:'故事侦探',desc:'完成全部六个语文侦探任务'},
+    {id:'cases-science',icon:'🔬',name:'实验侦探',desc:'完成全部六个科学侦探任务'},
     { id: 'stars100', icon: '👑', name: '百星大王', desc: '收集 100 颗星' }
   ];
   function badgeById(id) { for (var i = 0; i < BADGES.length; i++) if (BADGES[i].id === id) return BADGES[i]; }
@@ -321,7 +325,7 @@ function prepHub(sid=plan().sid,focus){
 }
 function launchGuide(sid,start,size,reread){
  const p=plan(),list=bookList(sid),s=subj(sid),i=SUBJECTS.indexOf(s),cards=list.slice(start,start+size);
- let pos=0,newStars=0;
+ let pos=0,newStars=0,waterEarned=0;
  function show(){
   const l=cards[pos],id=l.id,answer=l.good;
   if(!reread&&p.auto){p.cursor[sid]=id;save()}
@@ -343,6 +347,8 @@ function launchGuide(sid,start,size,reread){
    if(!ok){p.flags[id]=1;save();label();return}
    passed=true;each('[data-choice]',v=>v.disabled=true);sndRight();
    if(!p.done[id]){p.done[id]=dayNum();newStars++;flyStar(b);$('reason').textContent+='　⭐ +1'}
+   const reward=grantDrop('prep:'+id,1);waterEarned+=reward;
+   if(reward)$('reason').textContent+='　💧 +1';
    if(!reread&&p.auto)p.cursor[sid]=(list[start+pos+1]||l).id;
    save();checkBadges();app.querySelector('.starbox').textContent='⭐ '+totalStars();$('cardNext').hidden=false;$('cardNext').focus()
   });
@@ -353,9 +359,138 @@ function launchGuide(sid,start,size,reread){
   shell('预习小结',s.color,`<div class="card study center">${buddy(i)}<h2>读完 ${cards.length} 张 · 新得 ${newStars} 颗星</h2><p>${s.name}已完成 ${reportPrep(sid)} 张</p>
   ${missing.length?'<div class="myFlags">还想问老师：'+missing.map(l=>esc(l.title)).join('、')+'</div>':'<p>合上课本，说说刚学到的一件事吧！</p>'}
   <div class="row cen"><button class="bigbtn" id="toList">选课与设置</button>${!reread&&next?'<button id="morePrep" class="bigbtn go">继续下一组 →</button>':''}</div></div>`);
+  app.querySelector('.study').insertAdjacentHTML('beforeend',gardenResult(waterEarned));on('plantNow',()=>openGarden());
   on('toList',()=>prepHub(sid));on('morePrep',()=>launchGuide(sid,start+cards.length,p.count,false));if(newStars)confetti()
  }
  show()
+}
+
+// 第 6 版：成长花园。水滴、收获和进阶记录随当前模式保存。
+const crops=['蜜桃','蓝莓','金橘'], fruitPaint=['#ff7797','#8585f5','#ffa533'];
+const paths6={chinese:'故事侦探',science:'实验侦探'};
+function gardenState(){
+ let g=S.garden;
+ if(!g)g=S.garden={water:2,growth:[0,0,0],picked:[0,0,0],focus:0,day:dayNum(),given:{},cases:{},rain:0};
+ if(g.day!==dayNum()){g.day=dayNum();g.given={}}
+ return g;
+}
+function grantDrop(key,n){
+ const g=gardenState();
+ if(g.given[key])return 0;
+ g.given[key]=true;g.water+=n;
+ return n
+}
+function solvedCount(sid){return window.CASES[sid].filter(x=>gardenState().cases[x.id]===2).length}
+function orchardIcon(i,n){
+ const face=`<g fill="#342c49"><ellipse cx="80" cy="62" rx="4" ry="5"/><ellipse cx="104" cy="62" rx="4" ry="5"/><path d="M87 68q5 8 10 0" stroke="#342c49" stroke-width="3" fill="none" stroke-linecap="round"/><g fill="#ffbdb5"><ellipse cx="72" cy="68" rx="6" ry="3"/><ellipse cx="112" cy="68" rx="6" ry="3"/></g></g>`;
+ const shape=['M92 31C44 10 30 79 92 100C152 78 144 13 92 31Z','M92 22a39 39 0 1 0 .1 0','M92 24C36 24 36 98 92 98S148 24 92 24Z'][i];
+ const top=['<path d="M92 32q11 4 12 16" stroke="#df4f7b" stroke-width="4" fill="none" stroke-linecap="round"/>','<path d="M92 22l7 7 11-1-8 8 2 9-12-4-11 4 2-10-8-6 11 1Z" fill="#5554b2"/>','<g fill="#ef7b24"><circle cx="106" cy="38" r="2"/><circle cx="112" cy="44" r="2"/><circle cx="99" cy="45" r="2"/></g>'][i];
+ let head=n===6?`<path d="${shape}" fill="${fruitPaint[i]}" stroke="white" stroke-width="4"/><path d="M92 25Q92 1 122 10Q117 30 92 25" fill="#178866"/><path d="M66 49q2-6 8-9" stroke="white" stroke-width="6" fill="none" stroke-linecap="round"/>${top}${face}`:n>=3?`<g fill="${fruitPaint[i]}" stroke="#fff7dc" stroke-width="3">${Array.from({length:7},(_,k)=>`<circle cx="92" cy="35" r="17" transform="rotate(${k*360/7} 92 61)"/>`).join('')}</g><circle cx="92" cy="61" r="26" fill="#ffec93"/>${face}`:`<path d="M92 76Q37 93 37 36Q84 32 92 76" fill="#27b576" stroke="#f2ffdc" stroke-width="4"/><path d="M90 67Q92 15 142 17Q143 72 90 67" fill="#87d94a" stroke="#f2ffdc" stroke-width="4"/><path d="M92 80Q98 50 126 33M92 79Q76 60 53 49" stroke="#138a69" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+ let scale=[.57,.75,.92,.69,.86,1,1][n];
+ return `<svg aria-hidden="true" viewBox="0 0 184 190"><ellipse cx="92" cy="176" rx="64" ry="9" fill="#145f6126"/><g class="stalk"><path d="M92 149Q88 116 92 ${112-8*n}" stroke="#177e61" stroke-width="8" fill="none" stroke-linecap="round"/>${n>=2?'<path d="M91 132Q56 140 46 101Q84 96 91 132" fill="#20b77c"/><path d="M94 126Q128 134 137 96Q101 94 94 126" fill="#59cb67"/>':''}<g transform="translate(92 ${n===6?60:105-8*n}) scale(${scale}) translate(-92 -60)">${head}</g></g><path d="M49 136L57 166Q59 178 71 178H113Q125 178 127 166L135 136Z" fill="${fruitPaint[i]}" stroke="#fff7de" stroke-width="4"/><rect x="42" y="127" width="100" height="19" rx="9" fill="#fff7df"/><rect x="49" y="130" width="86" height="9" rx="5" fill="#855840"/><path d="M92 168Q71 156 85 152Q89 152 92 156Q101 147 104 157Q104 162 92 168" fill="#fff7df"/>${n===6?'<path fill="#fffbee" d="M34 29l4 10 10 4-10 4-4 10-4-10-10-4 10-4ZM152 63l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z"/>':''}</svg>`
+}
+function gardenEntry(){
+ const g=gardenState(),i=g.focus;
+ return `<button id="garden">${orchardIcon(i,g.growth[i])}<span>云朵花园<small>💧 ${g.water}　${g.growth.includes(6)?'快来收果子！':g.water?'去浇水 ›':'接雨水 ›'}</small></span></button>`
+}
+function openGarden(note='',effect=''){
+ if(!note&&gardenState().growth.includes(6))gardenState().focus=gardenState().growth.indexOf(6);
+ const g=gardenState(),i=g.focus,n=g.growth[i],ready=n===6,count=g.picked.reduce((a,b)=>a+b,0),all=g.picked.every(Boolean);
+ const tip=ready?'果子熟啦！点收获，把它放进果篮。':!g.water?'水壶空了，点“接雨水”找蓝色水滴。':n<3?`再浇 ${3-n} 次水，${crops[i]}就会开花。`:`再浇 ${6-n} 次水，就能收获${crops[i]}。`;
+ shell('云朵花园','#126c64',`<div class="garden card">
+ <div class="grove"><div class="orchardInfo"><b>💧 水壶　${g.water}</b><b>🧺 果篮　${count}</b></div>
+ <div class="plots">${crops.map((v,j)=>`<button data-plot="${j}" aria-pressed="${i===j}" aria-label="选择${v}，成长${g.growth[j]}格" class="${i===j?effect:''}">${orchardIcon(j,g.growth[j])}<span>${v}　${g.growth[j]===6?'成熟':g.growth[j]+'/6'}</span><i><em style="width:${g.growth[j]*100/6}%"></em></i></button>`).join('')}</div>
+ ${all?'<span class="wings" aria-hidden="true">🦋</span>':''}</div>
+ <div class="gardenTalk">${buddy(i===1?3:1)}<div role="status"><b>${esc(note||(ready?'丰收啦！快把果子放进篮子。':'选一盆喜欢的小苗，给它浇水吧！'))}</b><small>${tip}</small></div></div>
+ <div class="orchardActions"><button class="growAction" id="tend">${ready?'🧺 收获'+crops[i]:g.water?'💧 浇水给'+crops[i]+' · 1 滴':'🌧 接雨水 · +2 滴'}</button><button id="gardenStudy">📖 去预习</button><button id="gardenMap">回地图</button></div>
+ <div class="harvest">${g.picked.map((v,j)=>`<span class="${v?'got':''}">${['🍑','🫐','🍊'][j]} ${v?'× '+v:'未收获'}</span>`).join('')}<b>${all?'🦋 蝴蝶来做客了！':'集齐三种果子，迎来蝴蝶'}</b></div>
+ <div class="caseLinks">${caseLink('chinese')+caseLink('science')}</div>
+ <details><summary>怎么攒水滴？</summary>每道练习题每天第一次答对得 1 滴，如果这时题目在错题本里，就得 2 滴。每张预习卡当天首次答对得 1 滴。每个侦探任务首次完成另得 3 滴。没水时可以免费接雨。收获后小苗会再长，果子一直保留。上册和经典练习分别存档。</details></div>`);
+ each('[data-plot]',b=>b.onclick=()=>{g.focus=+b.dataset.plot;save();openGarden('选中了'+crops[g.focus]+'！')});
+ on('tend',function(){
+  if(!this.isConnected||this.disabled)return;this.disabled=true;
+  if(ready){
+   g.picked[i]++;g.growth[i]=0;save();openGarden('收获了一个'+crops[i]+'！新芽又冒出来啦。','blooming');confetti();sndWin();
+   if(g.picked.every(Boolean))award('orchard');else award('fruit');
+  }else if(g.water){
+   g.water--;g.growth[i]++;save();sndRight();openGarden(n===5?'果子长好啦！':n===2?'开花了，闻到花香了吗？':pick(['咕咚！小苗喝了一口水。','叶子在向你招手！','谢谢你，园丁！又长大了一点。']),'sprinkle');
+   if(n===5)confetti();
+  }else catchRain();
+ });
+ on('gardenStudy',()=>prepHub());on('gardenMap',viewHome);bindCases()
+}
+function catchRain(){
+ const g=gardenState();if(g.water)return openGarden();
+ let slot=rnd(0,2);
+ shell('接雨水','#18558d',`<div class="card rainRoom center"><h2>点亮 3 朵雨云</h2><p>点有蓝色水滴的云，接满就得 2 滴水。</p><div id="rainMeter" aria-live="polite"></div><div class="rainSky" id="rainSky"></div><p id="rainMsg" role="status">慢慢找，不限时。</p><button class="plain" id="rainBack">回花园</button></div>`);
+ function draw(){
+  $('rainMeter').textContent='已接到 '+g.rain+' / 3';
+  $('rainSky').innerHTML=[0,1,2].map(j=>`<button data-rain="${j}" aria-label="${j===slot?'雨云':'白云'}"><span>☁️</span>${j===slot?'💧':'　'}</button>`).join('');
+  each('[data-rain]',b=>b.onclick=()=>{
+   if(!b.isConnected)return;
+   if(+b.dataset.rain!==slot){$('rainMsg').textContent='这是一朵白云，找找带水滴的那朵。';return}
+   sndRight();g.rain++;if(g.rain===3){g.water+=2;g.rain=0;save();openGarden('接满了！水壶里多了 2 滴水。');return}
+   save();slot=(slot+rnd(1,2))%3;draw();$('rainMsg').textContent='接到了！下一朵在哪里？'
+  })
+ }
+ draw();on('rainBack',()=>openGarden())
+}
+
+function caseLink(sid){
+ let i=sid==='chinese'?1:3;
+ return `<button class="caseLink" data-track="${sid}">${buddy(i)}<span>${paths6[sid]}　${solvedCount(sid)}/6<small>${subj(sid).name}进阶 · 首次破案 +3 滴 ›</small></span></button>`
+}
+function bindCases(){each('[data-track]',b=>b.onclick=()=>caseBook(b.dataset.track))}
+function caseBook(sid){
+ const list=window.CASES[sid],state=gardenState().cases,i=sid==='chinese'?1:3;
+ shell(paths6[sid],hues[i],`<div class="card caseBook"><div class="gardenTalk">${buddy(i)}<div><b>${friends[i].name} · 已破案 ${solvedCount(sid)} / 6</b><small>先判断，再找证据。答错可以重试，不扣星、不计入正确率。完成 6 案赢奖章！</small></div></div>
+ <div class="caseGrid">${list.map((x,k)=>`<button data-case="${k}"><i>${state[x.id]===2?'✓':k+1}</i><span>${x.name}<small>${x.lesson}</small></span><b>${state[x.id]===2?'重玩':state[x.id]?'继续':'出发'} ›</b></button>`).join('')}</div>
+ <div class="orchardActions"><button id="toIsland">回${subj(sid).name}岛</button><button id="caseGarden">🌱 花园 · 💧 ${gardenState().water}</button></div></div>`);
+ each('[data-case]',b=>b.onclick=()=>playCase(sid,+b.dataset.case));on('caseGarden',()=>openGarden());on('toIsland',()=>viewIsland(sid));
+}
+function playCase(sid,k){
+ const list=window.CASES[sid],x=list[k],g=gardenState(),i=sid==='chinese'?1:3;
+ let step=g.cases[x.id]===1?1:0;
+ function render(){
+  let solved=false,missed=false;const t=x.steps[step];
+  shell(paths6[sid],hues[i],`<div class="card caseRoom"><div class="caseHead"><button class="plain" id="caseBack">‹ 选案件</button><b>${step?'② 找证据':'① 做判断'}</b><b>💧 <span id="dewCount">${g.water}</span></b></div>
+  <div class="caseStory"><div><small>${x.lesson}</small><h2>${x.name}</h2></div>${buddy(i)}<p>${x.story}</p></div>
+  ${step?'<div class="finding">✓ 上一步　'+x.steps[0].options[0]+'</div>':''}
+  <h3>${t.q}</h3>
+  <div class="detect">${shuffle([0,1,2]).map((v,j)=>`<button data-proof="${v}"><b>${'ABC'[j]}</b>${t.options[v]}</button>`).join('')}</div>
+  <div class="caseNote" id="caseNote" role="status">${friends[i].name}在身边，需要线索就点提示。</div>
+  <div class="orchardActions"><button id="hint6">💡 给我提示</button><button class="growAction" hidden id="step6">${step?'下一案 ›':'找证据 ›'}</button><button hidden id="caseLoot">🌱 去浇水</button></div></div>`);
+  on('caseBack',()=>caseBook(sid));
+  const msg=$('caseNote'),next=$('step6');
+  on('hint6',()=>{msg.textContent=friends[i].name+'提示　'+t.hint;msg.scrollIntoView({block:'nearest'})});
+  let following=-1;
+  each('[data-proof]',b=>b.onclick=()=>{
+   if(solved||b.disabled||!b.isConnected)return;
+   if(b.dataset.proof!=='0'){
+    b.disabled=true;b.classList.add('inspect');missed=true;
+    msg.textContent='再看一眼线索。'+t.hint;msg.scrollIntoView({block:'nearest'});return
+   }
+   solved=true;b.classList.add('found');each('[data-proof]',v=>v.disabled=true);$('hint6').hidden=true;next.hidden=false;
+   const first=g.cases[x.id]!==2;
+   if(!step){
+    if(first)g.cases[x.id]=1;
+    msg.textContent=(missed?'你根据提示改对了！':'判断正确！')+' 再看看理由能不能站得住。';sndRight()
+   }else{
+    if(first){g.water+=3;g.cases[x.id]=2;$('dewCount').textContent=g.water}
+    msg.textContent=(first?'破案啦！💧 +3　':'复盘成功！本案奖励已经领过。')+x.why;
+    following=list.findIndex(v=>g.cases[v.id]!==2);next.textContent=following<0?'查看全部案件':'下一案 ›';
+    $('caseLoot').hidden=false;confetti();sndWin();if(first&&following<0)award('cases-'+sid)
+   }
+   save();next.focus();msg.scrollIntoView({block:'nearest'})
+  });
+  on('step6',()=>{if(!solved)return;if(!step){step=1;render()}else if(following<0)caseBook(sid);else playCase(sid,following)});
+  on('caseLoot',()=>openGarden())
+ }
+ render()
+}
+function gardenResult(amount){
+ const g=gardenState();
+ return `<button id="plantNow" class="plantNow">🌱 ${amount?'本轮收集 '+amount+' 滴 · ':''}水壶 ${g.water} 滴　${g.growth.includes(6)?'去收获':g.water?'去浇水':'去接雨'} ›</button>`
 }
 
 function skyHome(){
@@ -364,9 +499,9 @@ app.innerHTML=`<main class="sky"><header><button id="hangar">${ship(a.skin)}<spa
 <section class="atlas"><svg class="route" viewBox="0 0 1000 280" preserveAspectRatio="none"><path d="M135 164 Q235 35 370 105T628 172T876 94" fill="none" stroke="white" stroke-width="5" stroke-dasharray="9 11"/></svg>
 ${SUBJECTS.map((s,i)=>`<button class="island globe" data-s="${s.id}" style="--h:${hues[i]};--d:-${i*.91}s">${land(i)}<b>${s.name} · ${worlds[i]}<small>⭐ ${subjStars(s.id)} / ${s.levels.length*3}　${s.levels.length} 关</small></b></button>`).join('')}</section>
 <div class="modes"><button id="race">${ship(a.skin)}<span>云端竞速杯 <small>🏆 ${a.cups}　${k===4?'钻石巅峰':'再赢 '+(gates[k+1]-a.cups)+' 场升'+ranks[k+1]}<i><em style="width:${p}%"></em></i></small></span><b>去比赛 ›</b></button><button id="fly">✈ 穿云摘星<small>30 秒 · 最高 ${a.record||0} 星</small></button><button id="go-review">📅 今日复习<small>${S.reviewDays.includes(dayNum())?'已完成 ✓':'5 分钟 · 热身挑战'}</small></button></div>
-<div class="mailRow">${prepHome()}${postBar()}</div><nav>${[['wrong','📒','错题本'+(n?' '+n:'')],['badges','🏅','奖章墙'],['prog','📊','进度'],['set','⚙️','设置']].map(([id,ico,label])=>`<button id="go-${id}">${ico} ${label}</button>`).join('')}<button id="switch">${classic?"上册练习":"经典练习"}</button></nav></main>`;
+<div class="mailRow">${prepHome()}${gardenEntry()}${postBar()}</div><nav>${[['wrong','📒','错题本'+(n?' '+n:'')],['badges','🏅','奖章墙'],['prog','📊','进度'],['set','⚙️','设置']].map(([id,ico,label])=>`<button id="go-${id}">${ico} ${label}</button>`).join('')}<button id="switch">${classic?"上册练习":"经典练习"}</button></nav></main>`;
 window.scrollTo(0,0);each('.globe',b=>b.onclick=()=>viewIsland(b.dataset.s));
-refreshSky();syncMusicButton();on('prep',()=>prepHub());on('post',()=>readLetter(suggested()));on('switch',()=>{location.hash=classic?'':'classic';location.reload()});
+refreshSky();syncMusicButton();on('garden',()=>openGarden());on('prep',()=>prepHub());on('post',()=>readLetter(suggested()));on('switch',()=>{location.hash=classic?'':'classic';location.reload()});
 on('audio',()=>{S.sound=!S.sound;save();viewHome()});on('fly',freeFly);on('hangar',garage);on('race',()=>lobby());on('go-review',startReview);on('go-wrong',viewWrong);on('go-badges',viewBadges);on('go-prog',viewProgress);on('go-set',viewSettings)
 }
 function garage(){
@@ -453,6 +588,7 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
     if(classic)h=panda('经典练习 · '+s.name+'岛','small');
     h+='<button class="sender" id="letter">'+buddy(ni)+friends[ni].name+' · '+statusText(ni)+' ›</button>';
     h+='<button class="prepLink" id="book">📖 '+s.name+'上册预习 · '+reportPrep(sid)+' 张</button>';
+    if(paths6[sid])h+=caseLink(sid);
     h += '<div class="path" style="--c:' + s.color + ';--l:' + s.light + '">';
     s.levels.forEach(function (lv, i) {
       var d = levelData(sid, i), open = unlocked(sid,i);
@@ -468,7 +604,7 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
     });
     h += '</div>';
     shell(s.icon + ' ' + s.name + '岛', s.color, h);
-    on('book',()=>prepHub(sid));on('letter',()=>readLetter(ni));
+    bindCases();on('book',()=>prepHub(sid));on('letter',()=>readLetter(ni));
     each('.stop', function (b) { b.onclick = function () { if (!b.disabled) viewIntro(sid, +b.getAttribute('data-l')); }; });
     each('.game', function (b) { b.onclick = function () { startGame(sid, b.getAttribute('data-g')); }; });
   }
@@ -590,8 +726,12 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
   function answer(given, btn) {
     var f = R.cur, q = f.q, ok;
     ok = q.t === 'in' ? q.a.some(function (a) { return normAns(a) === normAns(given); }) : given === q.o[0];
-    if(R.done)return;if(R.mode==='race')advance(ok);
+    if(R.done)return;
+    const isCorrection=!!S.wrong[f.id],dew=ok?grantDrop('quiz:'+f.id,isCorrection?2:1):0;
+    R.dew=(R.dew||0)+dew;
+    if(R.mode==='race')advance(ok);
     R.done = true; R.marks[R.i] = ok ? 'ok' : 'no';
+    const liveDot=app.querySelector('.dots .cur');if(liveDot)liveDot.className=ok?'ok':'no';
     var st = stat(f.s.id); st.answered++; if (ok) st.correct++;
     var srs = null;
     if (ok) { earn(f); R.right++; COMBO++; if (COMBO > S.maxCombo) S.maxCombo = COMBO; srs = markRight(f); }
@@ -616,11 +756,13 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
       (ok ? '' : '<div class="ansline">正确答案：<b>' + esc(correctText(q)) + '</b></div>') +
       '<div class="why">💡 ' + esc(q.e) + '</div>' +
       (!ok && tip ? '<div class="tipmini">📌 ' + esc(tip) + '</div>' : '') +
+      (dew?'<div class="dew6" role="status">'+(isCorrection?'订正成功！':'')+'💧 +'+dew+'　水壶已有 '+gardenState().water+' 滴</div>':'')+
       (srs === 'mastered' ? '<div class="srs">🧠 这道错题你已经连续答对两次，掌握啦！</div>' : srs === 'again' ? '<div class="srs">👍 错题答对一次，过两天再来巩固一下。</div>' :
         !ok ? '<div class="srs">📒 已放进错题本，明天会再出现，连续答对两次就掌握啦。</div>' : '') +
       '</div><button class="bigbtn next" id="next">' + (last ? '看成绩 →' : '下一题 →') + '</button>';
     $('fb').innerHTML = fb;
     on('next', next);
+    if(q.t==='in' && $('sub'))$('sub').disabled=true;
     var nb = $('next'); if (nb && nb.focus && q.t !== 'in') nb.focus();
     checkBadges();
   }
@@ -669,6 +811,7 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
         '<div class="row cen"><button class="bigbtn gray" id="r-back">回小岛</button><button class="bigbtn" id="r-again">再玩一次</button>' +
         (hasNext && unlocked(R.sid, R.li + 1) ? '<button class="bigbtn go" id="r-next">下一站 →</button>' : '') + '</div></div>';
       shell(s.icon + ' ' + s.name + '岛', s.color, h);
+      app.querySelector('.result').insertAdjacentHTML('beforeend',gardenResult(R.dew)+(paths6[R.sid]?'<div style="margin-top:14px">'+caseLink(R.sid)+'</div>':''));bindCases();on('plantNow',()=>openGarden());
       on('r-back', function () { viewIsland(R.sid); });
       on('r-again', function () { startLevel(R.sid, R.li); });
       on('r-next', function () { viewIntro(R.sid, R.li + 1); });
@@ -683,6 +826,7 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
         '<div class="row cen"><button class="bigbtn" id="r-home">回地图</button>' +
         (R.mode === 'wrong' && more ? '<button class="bigbtn go" id="r-more">继续练错题</button>' : '') + '</div></div>';
       shell(esc(R.title), R.color, h);
+      app.querySelector('.result').insertAdjacentHTML('beforeend',gardenResult(R.dew));on('plantNow',()=>openGarden());
       on('r-home', viewHome);
       on('r-more', function () { startWrong(R.sid); });
       confetti(); sndWin();
@@ -927,7 +1071,7 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
 
   /* ================= 设置 ================= */
   function updInfo() {
-    var X = window.XXLY; if (!X) return '当前版本：第 5 版';
+    var X = window.XXLY; if (!X) return '当前版本：第 6 版';
     var t = '当前版本：第 ' + X.running + ' 版' + (X.source === 'update' ? '（已在线更新）' : '');
     if (X.pending) t += '；已下载第 ' + X.pending.version + ' 版，关掉再打开就能用';
     if (X.lastCheck) { var d = new Date(X.lastCheck); t += '；上次检查：' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
@@ -936,7 +1080,7 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
   function viewSettings() {
     var h = '<div class="card"><div class="row"><b>音效：</b><button class="bigbtn small ' + (S.sound ? 'go' : 'gray') + '" id="snd">' + (S.sound ? '开' : '关') + '</button></div>' +
       '<hr><div class="row"><b>背景音乐</b><button class="musicCtl"></button><label>音量 <input id="musicvol" type="range" min="0" max="100" value="'+Math.round((S.volume??0.24)*100)+'"></label></div><p class="muted">英文朗读时音乐会变轻。切换窗口时，隐藏页面的音乐暂停。</p><hr><b>在线更新</b><p id="upd-info" class="muted">'+updInfo()+'</p><button class="bigbtn small" id="upd">检查更新</button> <span id="upd-msg" role="status"></span>' +
-      '<hr><b>家长区</b><p class="muted">清空后，当前模式的预习、伙伴回礼、奖杯、座驾、星星、关卡、错题、奖章都会归零。</p><button class="bigbtn small gray" id="reset">清空学习进度</button>' +
+      '<hr><b>家长区</b><p class="muted">清空后，当前模式的花园、侦探任务、预习、伙伴回礼、奖杯、座驾、星星、关卡、错题、奖章都会归零。</p><button class="bigbtn small gray" id="reset">清空学习进度</button>' +
       '<hr><p class="muted">学习乐园不收集任何信息，进度只保存在这台电脑的浏览器里。上册与经典练习的存档分开保存。启动后自动检查 GitHub 更新，下载完成后下次打开生效，断网仍能玩本机版本。</p></div>';
     shell('⚙️ 设置', '', '<button class="prepLink" id="prepSet">📖 预习设置 · 选择学科、起点和卡片数</button>'+h);on('prepSet',()=>prepHub());
     syncMusicButton();$('musicvol').oninput=function(){S.volume=+this.value/100;save();mix()};

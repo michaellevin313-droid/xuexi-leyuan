@@ -396,3 +396,87 @@ body.aurora :is(#plane,.lane i,#race)>svg{filter:drop-shadow(-4px 1px 0 #f88) dr
 .prepLink{display:block;margin:14px auto}
 @media(max-width:900px){.sky .mailRow{gap:8px}.sky .mailRow #post{gap:6px;padding:6px 9px}.mailRow #post strong{padding:7px 10px}.mailRow #post .buddy{width:46px}}
 @media(max-width:680px){.sky .mailRow,.bookFields,.tryAnswers{grid-template-columns:1fr}.sky #prep{justify-content:center}.study .bookTabs{gap:4px}.study .bookTabs button{padding:6px 2px;font-size:15px}.study .bookTabs small{font-size:12px}.brief{padding:10px}.brief .buddy{width:52px}.loadRow{gap:5px}.loadRow button[data-size]{padding:6px 10px;font-size:16px}.study .brief p{font-size:16px}.study .loadRow label{margin-left:0}.stage{font-size:14px}.stage span{white-space:nowrap}.study .plain{padding:8px;font-size:15px}}
+
+/* 云朵花园 */
+.caseHead .plain,.rainRoom .plain{border:0;border-radius:20px;padding:9px 15px;font-weight:bold;background:#e9f1fb;font-size:16px;color:#255881}
+.confetti,.flystar{pointer-events:none}
+.rainSky button{border-radius:20px}
+.rainSky button span{animation:rain6 2.4s ease-in-out infinite alternate}
+.rainSky button:nth-child(2) span{animation-delay:-1s}
+.rainSky button:nth-child(3) span{animation-delay:-2s}
+@keyframes rain6{to{transform:translateY(-9px)}}
+.sky .mailRow{max-width:1070px;grid-template-columns:1fr .94fr 1.33fr;gap:14px}
+.sky #garden{display:flex;gap:6px;justify-content:center;align-items:center;background:#dff9ff;border:3px solid white;border-radius:28px;text-align:left;padding:0 6px;min-width:0;color:#155078}
+#garden svg{width:66px;margin:-11px 0 -4px}
+#garden small{color:#136c85}
+.sky #prep{padding:5px 13px;gap:9px}
+.sky #post{gap:10px;padding:4px 12px}
+#post strong{font-size:15px;padding:9px 12px;white-space:nowrap}
+.sky #post small{font-size:13px}
+.garden,.caseBook,.caseRoom,.rainRoom{max-width:860px;margin:0 auto;color:#193e65}
+.garden{padding:14px}
+.grove{position:relative;overflow:hidden;border-radius:22px;background:radial-gradient(circle at 75% 24%,#fff4b4 0 6%,#fffad660 6% 8%,transparent 8.2%),linear-gradient(#70d8ff,#e3fffa 74%);isolation:isolate;padding:12px}
+.grove:before,.grove:after{content:'';position:absolute;inset:0;z-index:-1}
+.grove:before{background:radial-gradient(ellipse at 12% 95%,#91dc72 0 31%,transparent 31.3%),radial-gradient(ellipse at 92% 93%,#74d89d 0 36%,transparent 36.3%),linear-gradient(transparent 74%,#b7ea79 74%)}
+.grove:after{background:radial-gradient(ellipse at 50% 112%,#dcf49c 0 35%,transparent 35.4%),radial-gradient(ellipse at 3% 38%,#ffffffaf 0 12%,transparent 12.2%),radial-gradient(ellipse at 96% 42%,#ffffffa8 0 10%,transparent 10.2%)}
+.orchardInfo,.caseHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.orchardInfo b,.caseHead b{background:#ffffffeb;font-size:17px;color:#10598c;border-radius:22px;padding:7px 14px}
+.plots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:6px 1.5% 0}
+.plots button{background:transparent;position:relative;border-radius:22px;color:#185345;font-size:17px;font-weight:800;min-width:0;padding:2px 2px 9px;border:3px solid transparent}
+.plots button[aria-pressed=true]{background:#ffffff50;border-color:white;box-shadow:0 4px 0 #2b9d7260}
+.plots svg{display:block;width:min(100%,174px);margin:0 auto}
+.plots button span{background:#fffde6;border-radius:14px;padding:4px 10px;display:inline-block}
+.plots button i{display:block;background:#31654740;border-radius:12px;height:9px;width:72%;max-width:133px;margin:7px auto 0;overflow:hidden}
+.plots em{background:#0b937a;display:block;height:100%;border-radius:10px}
+.stalk{transform-origin:92px 132px;animation:sway6 3.4s ease-in-out infinite alternate}
+.plots button:nth-child(2) .stalk{animation-delay:-2s}
+.plots button:nth-child(3) .stalk{animation-delay:-1s}
+.sprinkle .stalk,.blooming .stalk{animation:grow6 .65s ease-out}
+.sprinkle:after{content:'💧';position:absolute;left:46%;top:0;font-size:25px;opacity:0;animation:drops6 .6s ease-out;pointer-events:none}
+.wings{position:absolute;top:14%;left:28%;font-size:32px;animation:wings6 6s ease-in-out alternate infinite;pointer-events:none}
+@keyframes wings6{0%{transform:translate(0,20px)}40%{transform:translate(8vw,-12px) rotate(-14deg)}100%{transform:translate(27vw,36px) rotate(9deg)}}
+@keyframes sway6{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes grow6{0%{transform:scale(.7)}56%{transform:scale(1.09)}100%{transform:scale(1)}}
+@keyframes drops6{0%{opacity:1;transform:translateY(-20px)}78%{opacity:1}100%{opacity:0;transform:translateY(92px)}}
+.gardenTalk{display:flex;align-items:center;gap:14px;margin:9px auto;max-width:650px;justify-content:center;font-size:19px}
+.gardenTalk .buddy{width:65px}
+.gardenTalk small,.caseLink small,.caseGrid small{display:block;color:#445d75;font-size:15px;margin-top:4px;font-weight:500}
+.orchardActions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;align-items:center}
+.orchardActions button,.plantNow,.caseLink,.caseGrid button,.detect button{font-size:17px;background:#edf5ff;padding:12px 16px;border:2px solid #d1e6fb;color:#234e7b;border-radius:17px;box-shadow:0 3px #c3dbed;font-weight:bold;min-height:46px}
+.orchardActions .growAction{background:#067b67;color:#fff;border-color:#067b67;box-shadow:0 4px #104f47;font-size:20px;padding-inline:25px}
+.garden details{font-size:15px;margin:15px 4px 4px;color:#46607d;line-height:1.6}
+.garden summary{cursor:pointer;font-weight:bold}
+.harvest{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:17px 0 12px;font-size:15px}
+.harvest span{border-radius:12px;padding:5px 9px;background:#eff3fa;color:#53627a}
+.harvest span.got{background:#fff1bd;color:#87570d}
+.caseLinks,.caseGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.caseLink{width:100%;display:flex;align-items:center;gap:9px;justify-content:center;background:#fff2ea;border-color:#ffcfae;text-align:left;color:#9b3a22;padding:6px 10px}
+.caseLink[data-track=science]{background:#e3faf4;border-color:#abeddf;color:#0d665b}
+.caseLink .buddy{width:56px}
+.caseGrid{margin:20px auto}
+.caseGrid button{display:flex;align-items:center;gap:10px;background:#f5faff;text-align:left}
+.caseGrid i,.detect b{font-style:normal;display:inline-grid;place-items:center;flex:none;border-radius:50%;width:32px;height:32px;background:#2a63a4;color:#fff}
+.caseGrid button>b{margin-left:auto;font-size:14px;color:#14655b;white-space:nowrap}
+.caseHead b{background:#eef6ff}
+.caseStory{display:grid;grid-template-columns:1fr 66px;align-items:center;gap:4px 12px;border-radius:20px;background:#fff7dd;padding:12px 19px;margin-top:10px}
+.caseStory h2{margin:3px 0 0;font-size:24px}
+.caseStory p{grid-column:1/-1;margin:0;font-size:19px;line-height:1.65}
+.caseStory small{font-size:15px;color:#855425}
+.caseRoom h3{font-size:21px;margin:14px 0}
+.detect{display:grid;gap:9px}
+.detect button{text-align:left;background:#f7fbff;display:flex;align-items:center;gap:12px;padding:9px 14px;font-size:18px}
+.detect button.found{background:#ddfae6;border-color:#23b579;color:#0d6641}
+.detect button.found b{background:#118259}
+.detect button.inspect{background:#fff1dd;color:#8c4b25;border-color:#f1bc7c}
+.caseNote,.finding,.dew6{background:#e1f7ff;border-radius:13px;padding:11px 15px;color:#115a76;font-size:17px;line-height:1.5;margin:13px 0}
+.finding{padding:6px 12px;color:#13694c;background:#e1fbea}
+.dew6{font-size:16px;padding:5px 12px;margin:8px 0 0;font-weight:750;display:inline-block}
+.plantNow{margin:15px auto 5px;display:block;background:#e6fbf6;border-color:#c1f0e4;color:#136755}
+.rainSky{display:flex;gap:8px;justify-content:space-evenly;background:linear-gradient(#37b5ed,#c5f8ff);border-radius:22px;margin:14px 0;padding:25px 0}
+.rainSky button{background:none;border:none;font-size:30px;min-width:0;flex:1;padding:2px}
+.rainSky span{display:block;font-size:clamp(40px,12vw,86px)}
+#rainMeter{font-weight:bold;color:#146b98}
+@media(max-width:1010px){.sky #post{gap:6px;padding:4px 7px}.sky #post small{font-size:12px}.sky .mailRow{gap:8px}.sky #prep{padding:5px 7px;font-size:16px}#post .buddy{width:46px}#post strong{padding:8px;font-size:13px}#post b{font-size:16px}#garden svg{width:50px}}
+@media(max-width:840px){.sky .mailRow{grid-template-columns:1fr 1fr;gap:10px}.sky #post{grid-column:1/-1;justify-content:center;gap:14px}.sky #post strong{margin-left:4px}.sky #prep{justify-content:center}.sky #garden{padding:5px}.sky .mailRow #post{min-height:54px}}
+@media(max-width:680px){.caseLinks,.caseGrid{grid-template-columns:1fr}.garden{padding:8px}.grove{padding:7px}.plots{gap:1px;padding:6px 0}.plots button{padding:0 0 6px;border-radius:12px;border-width:2px}.plots button span{font-size:13px;padding:4px}.orchardInfo b,.caseHead b{font-size:14px;padding:6px 8px}.orchardActions{gap:8px}.orchardActions button,.orchardActions .growAction{font-size:16px;padding:8px}.gardenTalk{font-size:16px;gap:8px}.gardenTalk .buddy{width:46px}.gardenTalk small{font-size:14px}.harvest{font-size:13px;gap:4px}.harvest span{padding:4px}.caseStory{grid-template-columns:1fr 52px;padding:10px 12px}.caseStory h2{font-size:20px}.caseStory p,.detect button,.caseNote,.finding{font-size:16px}.caseRoom h3{font-size:18px}.caseHead .plain{padding:6px;font-size:14px}.caseLink .buddy{width:44px}.caseLink small{font-size:13px}.sky #prep,.sky #garden{font-size:15px;gap:3px}.sky #garden svg{width:38px}.sky #garden small,.sky #prep small{font-size:12px}#prep span:first-child{font-size:22px}.sky #post small{font-size:11px}.sky #post{gap:5px}.plantNow{font-size:15px}}
+@media(max-width:395px){.sky .mailRow{grid-template-columns:1fr}.sky #garden{min-height:52px}.sky #prep{gap:9px}.sky #garden svg{width:45px}.caseHead{gap:4px}.caseHead b{font-size:13px}.caseGrid button{padding:10px}.garden .growAction{flex-basis:100%}}

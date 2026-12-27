@@ -1,20 +1,20 @@
 {
   "app": "xuexi-leyuan",
-  "version": 5,
+  "version": 6,
   "minBoot": 1,
-  "notes": "四科预习按课本页码重排，增补读写、数学实践和科学探究，更新上册闯关并兼容旧错题",
+  "notes": "云朵花园、接雨水、成长奖励、12 个语文和科学侦探任务及答题即时反馈，英语与数学难度保持不变",
   "files": {
     "style.css": {
-      "size": 30274,
-      "sha256": "bbdabde01c86bef3560ce4abdd22a1fee48e555b1e2ec8050ba207ef5a797b28"
+      "size": 39272,
+      "sha256": "7036a3cadde062f09c8f1de7e33b1d47e2d057214c26459986c200178512841f"
     },
     "data.js": {
-      "size": 193387,
-      "sha256": "a84f2b74989303dc0187fbe9532a76d976745c9e4765442fa9e0976922d49615"
+      "size": 204796,
+      "sha256": "62026375bee3412cf975edc0ed377cb7d0447146230d30c4105061faca71edad"
     },
     "app.js": {
-      "size": 721732,
-      "sha256": "208a7a061a5872d8fca5cf4942330d6671a5960c57ab95658f14ba8124b3c280"
+      "size": 735180,
+      "sha256": "55d0f1ce7566cdad9d17539fb38580255deb5cdec7a918b83968c76c557df120"
     }
   }
 }
