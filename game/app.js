@@ -1,4 +1,4 @@
-/* 学习乐园 第4版 · 四年级四科冒险
+/* 学习乐园 第5版 · 四年级四科冒险
  * 冒险地图、小熊猫乐乐、多种小游戏、连对、奖章、错题间隔复习、每日 5 分钟复习。
  * 不收集任何信息，进度只保存在本机浏览器里。
  */
@@ -38,10 +38,10 @@
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
   function subj(id) { for (var i = 0; i < SUBJECTS.length; i++) if (SUBJECTS[i].id === id) return SUBJECTS[i]; return null; }
-  function qid(sid, li, qi) { return sid + '-' + li + '-' + qi; }
+  function qid(sid, li, qi) { const key=sid + '-' + li + '-' + qi;return !classic && window.RETIRED[key]?key+'-v5':key; }
   function findQ(id) {
     var p = String(id).split('-'); var s = subj(p[0]); if (!s) return null;
-    var lv = s.levels[+p[1]]; if (!lv) return null; var q = lv.qs[+p[2]]; if (!q) return null;
+    var lv = s.levels[+p[1]]; if (!lv) return null; var q = (!classic && window.RETIRED[id]) || lv.qs[+p[2]]; if (!q) return null;
     return { s: s, li: +p[1], qi: +p[2], q: q, id: id };
   }
   function toHalf(s) { return String(s).replace(/[\uff01-\uff5e]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xfee0); }).replace(/\u3000/g, ' '); }
@@ -305,12 +305,12 @@ function prepHub(sid=plan().sid,focus){
  <div class="bookTabs">${SUBJECTS.map(x=>`<button data-book="${x.id}" aria-pressed="${x===s}">${x.icon} ${x.name}<small>${reportPrep(x.id)} 张</small></button>`).join('')}</div>
  <div class="brief">${buddy(i)}<div><b>${prepBooks[i]} · 四年级上册</b><p>${friends[i].name}陪你翻课本。选好下次要学的内容，试一试，再把没懂的地方记下来。</p></div></div>
  <div class="bookFields"><label>单元或实践活动<select id="unit">${units.map((u,n)=>option(u,n,u===unit)).join('')}</select></label>
- <label>从这里开始<select id="lesson">${list.map((l,n)=>l.unit===unit?option((p.flags[l.id]?'？ ':p.done[l.id]?'✓ ':'')+l.title,n,l===lesson):'').join('')}</select></label></div>
+ <label>从这里开始<select id="lesson">${list.map((l,n)=>l.unit===unit?option('第'+l.page+'页 · '+(p.flags[l.id]?'？ ':p.done[l.id]?'✓ ':'')+l.title,n,l===lesson):'').join('')}</select></label></div>
  <div class="loadRow"><b>每次预习</b>${[1,3,5].map(n=>`<button data-size="${n}" aria-pressed="${n===p.count}">${n} 张</button>`).join('')}<label><input type="checkbox" id="autoPlan" ${p.auto?'checked':''}> 完成后顺延</label></div>
  <div class="center"><button class="bigbtn go" id="beginPrep">出发 · ${size} 张卡 →</button></div>
  <p class="muted center">从选定课题起按顺序预习，可跨单元。每张首次完成得 1 星，不计入闯关正确率。上册和经典练习分别保存进度。</p>
  ${flagged.length?`<div class="myFlags">🙋 想问老师 · ${flagged.length} 张 ${flagged.map(l=>`<button data-flagged="${list.indexOf(l)}">${esc(l.title)}</button>`).join('')}</div>`:''}
- <details><summary>查看本次安排及教材说明</summary><ol>${list.slice(index,index+size).map(l=>'<li>'+esc(l.unit)+' · '+esc(l.title)+'</li>').join('')}</ol>依据四上目录整理，卡片是原创导学和自测。请结合课本阅读，老师的具体课时安排可手动选择。设置保存在本机。<br>${sid==='english'?'<a href="https://www.pep.com.cn/zslth/yyptzy/xypep/4s/" target="_blank" rel="noopener noreferrer">人教社英语配套资源 ↗</a>':''}</details></div>`);
+ <details><summary>查看本次安排及教材说明</summary><ol>${list.slice(index,index+size).map(l=>'<li>'+esc(l.unit)+' · '+esc(l.title)+'</li>').join('')}</ol>页码是课本起始页参考，数学按公开分课资料整理。卡片是原创导学和自测，选学内容可在目录跳过。请结合课本阅读，老师的具体课时安排可手动选择。设置保存在本机。<br>${sid==='english'?'<a href="https://www.pep.com.cn/zslth/yyptzy/xypep/4s/" target="_blank" rel="noopener noreferrer">人教社英语配套资源 ↗</a>':''}</details></div>`);
  each('[data-book]',b=>b.onclick=()=>prepHub(b.dataset.book));
  $('unit').onchange=e=>prepHub(sid,list.find(l=>l.unit===units[+e.target.value]).id);
  $('lesson').onchange=e=>prepHub(sid,list[+e.target.value].id);
@@ -325,10 +325,10 @@ function launchGuide(sid,start,size,reread){
  function show(){
   const l=cards[pos],id=l.id,answer=l.good;
   if(!reread&&p.auto){p.cursor[sid]=id;save()}
-  shell('预习 · '+s.name,s.color,`<div class="card study" style="--ink:${s.color}"><div class="stage"><b>${esc(l.unit)}</b><span>${pos+1} / ${cards.length} 张</span></div>
-   <h2>${esc(l.title)}</h2><div class="brief">${buddy(i)}<div><b>今天要学会</b><p>${esc(l.goal)}</p></div></div>
+  shell('预习 · '+s.name,s.color,`<div class="card study" style="--ink:${s.color}"><div class="stage"><b>${esc(l.unit)} · 第${l.page}页</b><span>${pos+1} / ${cards.length} 张</span></div>
+   <h2>${esc(l.title)}</h2><div class="brief">${buddy(i)}<div><b>${esc(l.kind||"今天要学会")}</b><p>${esc(l.goal)}</p></div></div>
    <p class="do">📖 翻开课本，动手试试<br><b>${esc(l.task)}</b> ${l.say&&canSpeak()?'<button id="guideSay" class="hear">🔊 听一听</button>':''}</p>
-   <h3>小试一下 · ${esc(l.q)}</h3>
+   ${l.skill?'<details class="muted"><summary>识字与朗读提示</summary>'+esc(l.skill)+'</details>':""}<h3>小试一下 · ${esc(l.q)}</h3>
    <div class="tryAnswers">${shuffle([answer,l.bad]).map(v=>`<button data-choice>${esc(v)}</button>`).join('')}</div>
    <div id="reason" role="status"></div><div class="row cen"><button id="questionMark" class="plain"></button><button id="catalog" class="plain">回目录</button><button class="bigbtn go" hidden id="cardNext">${pos===cards.length-1?'完成预习':'下一张 →'}</button></div></div>`);
   function label(){ $('questionMark').textContent=p.flags[id]?'✓ 我弄懂了':'🙋 想问老师'; }
@@ -611,7 +611,7 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
     if (ok) flyStar(btn || $('ans'));
     var line = ok ? (COMBO >= 3 ? pick(LINES.combo) : pick(LINES.right)) : pick(LINES.wrong);
     var last = R.i === R.list.length - 1 || (R.ends && Date.now() >= R.ends);
-    var tip = tipOf(f.s.id, f.li);
+    var tip = !classic && window.RETIRED[f.id]?'旧版错题 · 仅用于复习':tipOf(f.s.id, f.li);
     var fb = '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + panda(line, ok ? 'happy small' : 'small') +
       (ok ? '' : '<div class="ansline">正确答案：<b>' + esc(correctText(q)) + '</b></div>') +
       '<div class="why">💡 ' + esc(q.e) + '</div>' +
@@ -883,7 +883,7 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
     h += '</div><div class="card list">';
     ids.sort(function (a, b) { return S.wrong[a].due - S.wrong[b].due; }).forEach(function (id) {
       var f = findQ(id), w = S.wrong[id], dd = w.due - today;
-      h += '<div class="item"><span class="tag" style="background:' + f.s.color + '">' + f.s.name + '</span><b>' + esc(f.q.q) + '</b><br>' +
+      h += '<div class="item"><span class="tag" style="background:' + f.s.color + '">' + f.s.name + '</span><b>' + esc((!classic && window.RETIRED[id]?'旧版错题 · ':'')+f.q.q) + '</b><br>' +
         '正确答案：<b style="color:#16a34a">' + esc(correctText(f.q)) + '</b>　<span class="muted">你答过：' + esc(f.q.q.includes('不教胡马度阴山') && /^ji[āà]o$/.test(w.last) ? '旧版读音题，现改练字义' : w.last || '') + '</span><br>' +
         '<span class="muted">💡 ' + esc(f.q.e) + '</span><br><span class="chip">' + (dd <= 0 ? '⏰ 今天复习' : dd + ' 天后复习') + ' · 已连对 ' + (w.streak || 0) + '/2</span></div>';
     });
@@ -927,7 +927,7 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
 
   /* ================= 设置 ================= */
   function updInfo() {
-    var X = window.XXLY; if (!X) return '当前版本：第 4 版';
+    var X = window.XXLY; if (!X) return '当前版本：第 5 版';
     var t = '当前版本：第 ' + X.running + ' 版' + (X.source === 'update' ? '（已在线更新）' : '');
     if (X.pending) t += '；已下载第 ' + X.pending.version + ' 版，关掉再打开就能用';
     if (X.lastCheck) { var d = new Date(X.lastCheck); t += '；上次检查：' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }

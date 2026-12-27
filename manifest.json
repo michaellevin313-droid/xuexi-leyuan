@@ -1,20 +1,20 @@
 {
   "app": "xuexi-leyuan",
-  "version": 4,
+  "version": 5,
   "minBoot": 1,
-  "notes": "课前预习：四科 121 张导学卡、自选课序、疑问标记、首次完成奖励及复习与小游戏修复",
+  "notes": "四科预习按课本页码重排，增补读写、数学实践和科学探究，更新上册闯关并兼容旧错题",
   "files": {
     "style.css": {
       "size": 30274,
       "sha256": "bbdabde01c86bef3560ce4abdd22a1fee48e555b1e2ec8050ba207ef5a797b28"
     },
     "data.js": {
-      "size": 155372,
-      "sha256": "e429badc3c132b0bd79fe48043797281b5390e5e5d5ad5de0b285abfae05e7dc"
+      "size": 193387,
+      "sha256": "a84f2b74989303dc0187fbe9532a76d976745c9e4765442fa9e0976922d49615"
     },
     "app.js": {
-      "size": 721278,
-      "sha256": "801f0ee8b991cde0d833278265122d8cb600dba67750ceb18e95612319697001"
+      "size": 721732,
+      "sha256": "208a7a061a5872d8fca5cf4942330d6671a5960c57ab95658f14ba8124b3c280"
     }
   }
 }
