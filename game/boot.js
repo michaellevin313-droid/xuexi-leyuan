@@ -6,7 +6,7 @@
  */
 (function () {
   'use strict';
-  var BOOT = 1;                       // 启动器版本；改了启动方式才需要重新安装
+  var BOOT = 2;                       // 启动器版本；改了启动方式才需要重新安装
   var REPO_SOURCES = [                // 依次尝试，哪个能连上用哪个
     'https://michaellevin313-droid.github.io/xuexi-leyuan/',
     'https://cdn.jsdelivr.net/gh/michaellevin313-droid/xuexi-leyuan@main/',
@@ -55,7 +55,7 @@
 
   /* ---------- 启动 ---------- */
   function loadScript(src, done) {
-    var s = document.createElement('script'); s.src = src; s.onload = done;
+    var s = document.createElement('script'); s.src = src + '?v=' + builtin; s.onload = done;
     s.onerror = function () { document.getElementById('app').innerHTML = '<p style="padding:40px;font-size:20px">游戏文件不完整，请重新运行「安装.bat」。</p>'; };
     document.body.appendChild(s);
   }
@@ -116,7 +116,7 @@
       result.reached = true;
       var have = Math.max(X.running, X.pending ? X.pending.version : 0);
       if (m.version <= have) { result.latest = true; return result; }
-      if (getJSON(BAD_KEY) === m.version) { result.latest = true; return result; }
+      if (getJSON(BAD_KEY) === m.version) { result.failed = true; return result; }
       if ((m.minBoot || 1) > BOOT) { result.needReinstall = m; return result; }
       var files = {};
       var chain = Promise.resolve();
@@ -125,7 +125,7 @@
           return fetchText(base + 'game/' + name + '?v=' + m.version, 15000).then(function (body) {
             if (utf8Len(body) !== m.files[name].size) throw new Error(name + ' 大小不对');
             return sha256(body).then(function (h) {
-              if (h && h !== m.files[name].sha256) throw new Error(name + ' 校验不对');
+              if (!h || h !== m.files[name].sha256) throw new Error(name + ' 校验不对');
               files[name] = body;
             });
           });
@@ -137,7 +137,7 @@
         if (!setJSON(PKG_KEY, pkg)) throw new Error('保存失败');
         X.pending = pkg; result.updated = pkg; return result;
       });
-    }).catch(function (e) { X.lastError = base + ' ' + (e && e.message || e); return trySource(i + 1, manual, result); });
+    }).catch(function (e) { if (result.reached) result.failed = true; X.lastError = base + ' ' + (e && e.message || e); return trySource(i + 1, manual, result); });
   }
   function check(manual) {
     if (X.checking) return Promise.resolve(null);
@@ -149,6 +149,8 @@
       X.lastCheck = new Date().toISOString(); setJSON(LAST_KEY, { when: X.lastCheck, reached: r.reached });
       if (r.updated) status('发现新内容' + (r.updated.notes ? '：' + r.updated.notes : '') + '。关掉游戏再打开就能用啦！', 'new');
       else if (r.needReinstall) status('有新的大版本，需要重新下载安装包', 'warn');
+      else if (manual && r.failed) status('更新未通过校验或下载未完成，已保留当前版本。', 'warn');
+      else if (manual && X.pending) status('更新已就绪，重新打开游戏即可使用。','ok');
       else if (manual) status(r.reached ? '已经是最新版本' : '现在连不上更新服务器，等有网时会自动再试', r.reached ? 'ok' : 'warn');
       return r;
     }, function () { X.checking = false; return null; });

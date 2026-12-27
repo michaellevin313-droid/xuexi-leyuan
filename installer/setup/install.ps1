@@ -23,22 +23,28 @@ try {
     }
 
     Write-Host "正在安装 $AppName ..."
-    if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Recurse -Force }
     New-Item -ItemType Directory -Path $dest -Force | Out-Null
     Get-ChildItem -LiteralPath $src | Copy-Item -Destination $dest -Recurse -Force
-    try { Get-ChildItem -LiteralPath $dest -Recurse | Where-Object { -not $_.PSIsContainer } | ForEach-Object { Unblock-File -LiteralPath $_.FullName } } catch {}
 
-    $index   = Join-Path $dest 'index.html'
+    $index = Join-Path $dest 'index.html'
+    $prior = Join-Path $dest 'term.html'
+    if (Test-Path -LiteralPath $prior) {
+        Copy-Item -LiteralPath $index -Destination $prior -Force
+        $index = $prior
+    }
     $desktop = [Environment]::GetFolderPath('Desktop')
     $lnkPath = Join-Path $desktop ($AppName + '.lnk')
 
     $shell = New-Object -ComObject WScript.Shell
-    $lnk = $shell.CreateShortcut($lnkPath)
+    $tempLink = Join-Path $dest ('XXLY-' + [guid]::NewGuid().ToString('N') + '.lnk')
+    $lnk = $shell.CreateShortcut($tempLink)
     $lnk.TargetPath = $index
     $lnk.WorkingDirectory = $dest
     $lnk.IconLocation = (Join-Path $dest 'icon.ico') + ',0'
-    $lnk.Description = '学习乐园 · 四年级四科闯关'
+    $lnk.Description = '学习乐园 · 云岛大冒险'
     $lnk.Save()
+    Copy-Item -LiteralPath $tempLink -Destination $lnkPath -Force
+    Remove-Item -LiteralPath $tempLink
 
     Write-Host "安装完成！"
     Show-Box ("安装完成！`n`n桌面上已经有「学习乐园」图标，双击就能玩。`n`n点「确定」后马上打开游戏。") 'Information'

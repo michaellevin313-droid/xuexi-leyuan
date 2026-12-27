@@ -1,20 +1,20 @@
 {
   "app": "xuexi-leyuan",
-  "version": 2,
+  "version": 3,
   "minBoot": 1,
-  "notes": "冒险地图、6 种小游戏、奖章墙、错题复习和每日 5 分钟复习",
+  "notes": "云岛大冒险：四科上册、竞速杯、穿云摘星、伙伴任务、天空装扮与原创配乐",
   "files": {
     "style.css": {
-      "size": 13797,
-      "sha256": "eb59e18653d1f700e6e3e87a19ad25bb764557771605a6d990c3ea694550a8c2"
+      "size": 27067,
+      "sha256": "badd5af19a3e59525023438ef2d63293284ce447432192f2d894fddeaacfc201"
     },
     "data.js": {
-      "size": 40229,
-      "sha256": "cd7ce76fc449a461877bfe6eac03648bdf086efc02090507dbb37c40c6de34dd"
+      "size": 70000,
+      "sha256": "00027285a01602c2294f97dbee1fa513bf2e12b7915c6eceec75550275a63edd"
     },
     "app.js": {
-      "size": 45237,
-      "sha256": "89ffc57cbd93e05e2e8fda3d6d0e296e89ad8fb663a5d4b1658b0350f608ccae"
+      "size": 712661,
+      "sha256": "00945baef321bfc3acb505668a2d2c5ef992e576baa8e25c62c6cea82f1d40b5"
     }
   }
 }

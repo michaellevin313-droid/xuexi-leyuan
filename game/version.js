@@ -1,1 +1,1 @@
-window.XXLY_BUILTIN = { version: 2 };
+window.XXLY_BUILTIN = { version: 3 };
