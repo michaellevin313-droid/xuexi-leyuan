@@ -1,20 +1,20 @@
 {
   "app": "xuexi-leyuan",
-  "version": 6,
+  "version": 7,
   "minBoot": 1,
-  "notes": "云朵花园、接雨水、成长奖励、12 个语文和科学侦探任务及答题即时反馈，英语与数学难度保持不变",
+  "notes": "云朵花园与侦探任务正式版，增加多窗口存档冲突保护",
   "files": {
     "style.css": {
-      "size": 39272,
-      "sha256": "7036a3cadde062f09c8f1de7e33b1d47e2d057214c26459986c200178512841f"
+      "size": 39566,
+      "sha256": "20f3136029163f282546b5ed6e9f8c34e71dae2990de9c90e3e87aad308d6369"
     },
     "data.js": {
       "size": 204796,
       "sha256": "62026375bee3412cf975edc0ed377cb7d0447146230d30c4105061faca71edad"
     },
     "app.js": {
-      "size": 735180,
-      "sha256": "55d0f1ce7566cdad9d17539fb38580255deb5cdec7a918b83968c76c557df120"
+      "size": 737102,
+      "sha256": "006881dfde3419a5f0be1b9539f3f1f6e135ba1daf64c826d01a100b9ba2374e"
     }
   }
 }

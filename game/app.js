@@ -1,4 +1,4 @@
-/* 学习乐园 第6版 · 四年级四科冒险
+/* 学习乐园 第7版 · 四年级四科冒险
  * 冒险地图、小熊猫乐乐、多种小游戏、连对、奖章、错题间隔复习、每日 5 分钟复习。
  * 不收集任何信息，进度只保存在本机浏览器里。
  */
@@ -13,20 +13,61 @@
   var EX = window.EXTRAS || { tips: {}, games: {} };
 
   /* ================= 存储 ================= */
-  var memStore = null;
+  var memStore = null, savedSnapshot = null, outdated = false;
   function blank() {
     return { levels: {}, wrong: {}, stats: {}, days: [], sound: true, badges: {}, games: {}, maxCombo: 0, reviewDays: [], mastered: 0, seenIntro: false };
   }
   function load() {
     var d;
-    try { var raw = window.localStorage.getItem(STORE_KEY); d = raw ? JSON.parse(raw) : blank(); }
+    try { var raw = window.localStorage.getItem(STORE_KEY); savedSnapshot=raw; d = raw ? JSON.parse(raw) : blank(); }
     catch (e) { d = memStore || blank(); }
     var b = blank(); for (var k in b) if (!(k in d)) d[k] = b[k];
     // 第1版错题升级：加上复习时间
     for (var id in d.wrong) { var w = d.wrong[id]; if (w.streak == null) w.streak = 0; if (w.due == null) w.due = dayNum(); }
     return d;
   }
-  function save() { try { window.localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { memStore = S; } }
+  // 同一模式只允许基于刚读到的进度写入。旧窗口保留提示，等用户主动重载。
+  function staleProgress(){
+    if(outdated)return true;
+    try{return localStorage.getItem(STORE_KEY)!==savedSnapshot}catch(e){return false}
+  }
+  function pauseOldWindow(){
+    if(outdated)return;
+    outdated=true;
+    const panel=document.createElement('dialog');
+    panel.id='latestProgress';
+    panel.setAttribute('aria-labelledby','latestTitle');
+    panel.innerHTML='<h2 id="latestTitle">另一扇窗口有新进度</h2><p>这里已暂停，避免覆盖刚才的学习记录。可以回到刚才的窗口继续，或在这里重新载入。未结算的一局会结束。</p><button class="bigbtn go" id="useLatest">载入最新进度</button>';
+    panel.oncancel=e=>e.preventDefault();
+    document.body.appendChild(panel);
+    panel.querySelector('button').onclick=()=>location.reload();
+    if(panel.showModal)panel.showModal();else panel.setAttribute('open','');
+    app.inert=true;
+    try{tune.pause()}catch(e){}
+  }
+  function checkProgress(){
+    if(staleProgress()){pauseOldWindow();return false}return true
+  }
+  window.addEventListener('storage',e=>{if(e.key===STORE_KEY||e.key===null)checkProgress()});
+  window.addEventListener('pageshow',()=>checkProgress());
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkProgress()});
+  for(const action of ['click','keydown','change']){
+    document.addEventListener(action,e=>{
+      if(!app.contains(e.target))return;
+      if(!checkProgress()){e.preventDefault();e.stopImmediatePropagation()}
+    },true)
+  }
+  function save() {
+    if(!checkProgress())return;
+    try{
+      const json=JSON.stringify(S);
+      if(json!==savedSnapshot){window.localStorage.setItem(STORE_KEY,json);savedSnapshot=json}
+    }catch(e){
+      memStore=S;
+      toast('进度暂时只能保存在这个窗口里，请检查浏览器存储空间。',5000);
+    }
+  }
+
   function storageOK() { try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); return true; } catch (e) { return false; } }
   function dayNum(d) { d = d || new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
   var S = load();
@@ -66,7 +107,7 @@
   /* ================= 声音 ================= */
   var actx = null;
   function tone(notes, type, gap) {
-    if (!S.sound) return;
+    if (outdated || !S.sound) return;
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       notes.forEach(function (f, i) {
@@ -261,7 +302,7 @@ tune.loop=true;
 let started=false,reading=null;
 function mix(){
  tune.volume=(S.volume===undefined?0.24:S.volume)*(reading?0.12:1);
- if(S.music===false||document.hidden){tune.pause();return}
+ if(outdated||S.music===false||document.hidden){tune.pause();return}
  if(!started||!tune.paused)return;
  if(!tune.src)tune.src=musicTrack();
  tune.play().catch(()=>{if(!document.hidden&&S.music!==false)started=false})
@@ -1071,7 +1112,7 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
 
   /* ================= 设置 ================= */
   function updInfo() {
-    var X = window.XXLY; if (!X) return '当前版本：第 6 版';
+    var X = window.XXLY; if (!X) return '当前版本：第 7 版';
     var t = '当前版本：第 ' + X.running + ' 版' + (X.source === 'update' ? '（已在线更新）' : '');
     if (X.pending) t += '；已下载第 ' + X.pending.version + ' 版，关掉再打开就能用';
     if (X.lastCheck) { var d = new Date(X.lastCheck); t += '；上次检查：' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
@@ -1098,7 +1139,7 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
 
   /* ================= 键盘快捷键 ================= */
   document.addEventListener('keydown', function (e) {
-    if(e.repeat||e.isComposing||e.altKey||e.metaKey||e.ctrlKey||e.target?.matches('input,select,textarea'))return;
+    if(outdated||e.repeat||e.isComposing||e.altKey||e.metaKey||e.ctrlKey||e.target?.matches('input,select,textarea'))return;
     if (e.key === 'Enter' && e.target && e.target.tagName === 'BUTTON') return;
     if (/^[1-4]$/.test(e.key)) { var b = app.querySelectorAll('.opt:not([disabled])')[+e.key - 1]; if (b) b.click(); }
     else if (e.key === 'Enter') { var n = $('next'); if (n) { e.preventDefault(); n.click(); } }
