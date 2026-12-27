@@ -357,3 +357,42 @@ body.aurora :is(#plane,.lane i,#race)>svg{filter:drop-shadow(-4px 1px 0 #f88) dr
 #challenge .pills button{padding:9px 13px}
 }
 @media(prefers-reduced-motion:reduce){.buddy,.buddy .eyes{animation:none}}
+
+.sky .mailRow{display:grid;grid-template-columns:1fr 1.35fr;gap:18px;max-width:950px;margin:16px auto 14px}
+.sky .mailRow #post,.sky #prep{margin:0;width:100%;min-width:0}
+.sky #prep{display:flex;justify-content:flex-start;align-items:center;gap:15px;text-align:left;padding:5px 22px;background:#efffe1;border:3px solid #fff;border-radius:28px;color:#18544c}
+#prep span:first-child{font-size:36px}
+#prep span:last-child{min-width:0}
+#prep small{text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.study{max-width:840px;margin:12px auto;line-height:1.5}
+.study :is(h2,h3){margin:12px 0;font-size:clamp(19px,3vw,25px)}
+.study button,.study select,.prepLink{border-radius:16px;font-weight:700}
+.study button:not(.bigbtn),.study select,.prepLink{padding:10px 15px;border:2px solid #d2e6f6;color:#173e63;background:#eff8ff;font:inherit;font-size:18px;cursor:pointer}
+.study .bookTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.study small{display:block;font-size:14px}
+.study [aria-pressed=true]:not(.bigbtn){color:white;background:#245b9e;border-color:#245b9e}
+.brief,.stage,.loadRow{display:flex;align-items:center;gap:12px}
+.stage{justify-content:space-between;color:#275489;background:#eaf5ff;border-radius:15px;padding:8px 15px;font-size:17px}
+.brief{margin:16px 0;background:#faf5e2;border-radius:18px;padding:12px 18px}
+.brief p{margin:3px 0;font-size:17px}
+.brief .buddy{width:74px}
+.bookFields,.tryAnswers{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:left}
+.bookFields label{min-width:0;font-size:16px;font-weight:bold}
+.study select{display:block;width:100%;margin-top:4px;background:white}
+.loadRow{margin:18px 0;flex-wrap:wrap;font-size:16px}
+.loadRow label{margin-left:auto;cursor:pointer}
+.loadRow input{vertical-align:middle;width:20px;height:20px}
+.study .bigbtn[hidden]{display:none}
+.study details,.study .muted{font-size:15px;margin:16px 0 0}
+.study summary{color:#2a5998;cursor:pointer}
+.study .do{padding:10px 16px;background:#edfbf8;border-left:5px solid #12ad8d;font-size:18px}
+.tryAnswers button{min-height:58px}
+.study .tryAnswers .rightChoice{background:#d1f9db;border-color:#169c54;color:#16683e}
+.study .tryAnswers .lookAgain{background:#ffefdf;border-color:#f5b572}
+.study #reason:not(:empty),.study .myFlags{border-radius:16px;padding:12px 15px;font-size:17px;background:#fff4cd;margin:15px 0}
+.study .myFlags button{margin:4px;font-size:16px}
+.study #reason{margin-bottom:16px}
+.study .plain{font-size:16px}
+.prepLink{display:block;margin:14px auto}
+@media(max-width:900px){.sky .mailRow{gap:8px}.sky .mailRow #post{gap:6px;padding:6px 9px}.mailRow #post strong{padding:7px 10px}.mailRow #post .buddy{width:46px}}
+@media(max-width:680px){.sky .mailRow,.bookFields,.tryAnswers{grid-template-columns:1fr}.sky #prep{justify-content:center}.study .bookTabs{gap:4px}.study .bookTabs button{padding:6px 2px;font-size:15px}.study .bookTabs small{font-size:12px}.brief{padding:10px}.brief .buddy{width:52px}.loadRow{gap:5px}.loadRow button[data-size]{padding:6px 10px;font-size:16px}.study .brief p{font-size:16px}.study .loadRow label{margin-left:0}.stage{font-size:14px}.stage span{white-space:nowrap}.study .plain{padding:8px;font-size:15px}}

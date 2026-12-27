@@ -1,20 +1,20 @@
 {
   "app": "xuexi-leyuan",
-  "version": 3,
+  "version": 4,
   "minBoot": 1,
-  "notes": "云岛大冒险：四科上册、竞速杯、穿云摘星、伙伴任务、天空装扮与原创配乐",
+  "notes": "课前预习：四科 121 张导学卡、自选课序、疑问标记、首次完成奖励及复习与小游戏修复",
   "files": {
     "style.css": {
-      "size": 27067,
-      "sha256": "badd5af19a3e59525023438ef2d63293284ce447432192f2d894fddeaacfc201"
+      "size": 30274,
+      "sha256": "bbdabde01c86bef3560ce4abdd22a1fee48e555b1e2ec8050ba207ef5a797b28"
     },
     "data.js": {
-      "size": 70000,
-      "sha256": "00027285a01602c2294f97dbee1fa513bf2e12b7915c6eceec75550275a63edd"
+      "size": 155372,
+      "sha256": "e429badc3c132b0bd79fe48043797281b5390e5e5d5ad5de0b285abfae05e7dc"
     },
     "app.js": {
-      "size": 712661,
-      "sha256": "00945baef321bfc3acb505668a2d2c5ef992e576baa8e25c62c6cea82f1d40b5"
+      "size": 721278,
+      "sha256": "801f0ee8b991cde0d833278265122d8cb600dba67750ceb18e95612319697001"
     }
   }
 }

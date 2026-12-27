@@ -1,4 +1,4 @@
-/* 学习乐园 第3版 · 四年级四科冒险
+/* 学习乐园 第4版 · 四年级四科冒险
  * 冒险地图、小熊猫乐乐、多种小游戏、连对、奖章、错题间隔复习、每日 5 分钟复习。
  * 不收集任何信息，进度只保存在本机浏览器里。
  */
@@ -55,8 +55,8 @@
   function starsOf(n, total) { var r = n / (total || 8); return r >= 7 / 8 ? 3 : r >= 5 / 8 ? 2 : r >= 3 / 8 ? 1 : 0; }
   function subjStars(sid) { var s = subj(sid), t = 0; for (var i = 0; i < s.levels.length; i++) t += levelData(sid, i).stars; return t; }
   function gameStars() { var t = 0; for (var g in S.games) t += S.games[g].stars || 0; return t; }
-  function totalStars() { var t = gameStars(); SUBJECTS.forEach(function (s) { t += subjStars(s.id); }); return t; }
-  function unlocked(sid, li) { return li === 0 || levelData(sid, li - 1).stars > 0; }
+  function totalStars() { var t = gameStars()+prepStars(); SUBJECTS.forEach(function (s) { t += subjStars(s.id); }); return t; }
+  function unlocked(sid, li) { return !!subj(sid).levels[li]; }
   function stat(sid) { return (S.stats[sid] = S.stats[sid] || { answered: 0, correct: 0 }); }
   function starStr(n, max) { var s = ''; for (var i = 0; i < max; i++) s += i < n ? '⭐' : '☆'; return s; }
   function gamesOf(sid) { return (EX.games && EX.games[sid]) || []; }
@@ -159,7 +159,7 @@
       '<div class="row"><div class="starbox">⭐ ' + totalStars() + '</div>' +
       '<button class="hbtn" id="snd-q" title="声音">' + (S.sound ? '🔊' : '🔇') + '</button></div></div>' + body;
     app.innerHTML = h;
-    on('go-home', function () { if (!opts.confirmLeave || confirm('确定回到地图吗？这一轮的成绩不会保存。')) viewHome(); });
+    on('go-home', function () { if (!opts.confirmLeave || confirm('确定回到地图吗？已答的题会保留记录，本轮不会结算。')) viewHome(); });
     on('snd-q', function () { S.sound = !S.sound; save(); this.textContent = S.sound ? '🔊' : '🔇'; });
     try { window.scrollTo(0, 0); } catch (e) {}
   }
@@ -273,15 +273,100 @@ document.addEventListener('visibilitychange',mix);
 window.addEventListener('pagehide',()=>tune.pause());
 window.addEventListener('pageshow',mix);
 
+// 课前预习独立于闯关。存档键由学科、单元和课题组成，不依赖目录位置。
+const prepBooks=['人教版数学','人教版语文 · 五四学制','人教 PEP 英语','教科版科学'];
+const guides=window.PREVIEW;
+function plan(){
+ if(!S.prep) S.prep={sid:'math',cursor:{},count:3,auto:true,done:{},flags:{},pending:null};
+ return S.prep;
+}
+function prepStars(){return Object.keys(plan().done).length}
+function bookList(sid){return guides[sid]}
+function chosen(sid){
+ const list=bookList(sid);
+ return list.find(l=>l.id===plan().cursor[sid])||list[0]
+}
+function reportPrep(sid){
+ let p=plan(),list=bookList(sid);
+ return list.filter(l=>p.done[l.id]).length+' / '+list.length;
+}
+function prepHome(){
+ const p=plan(),s=subj(p.sid),l=chosen(p.sid);
+ return `<button id="prep"><span>📖</span><span><b>课前预习　·　${s.name}</b><small>${esc(l.title)}　›</small></span></button>`
+}
+function prepHub(sid=plan().sid,focus){
+ const p=plan(),s=subj(sid),i=SUBJECTS.indexOf(s),list=bookList(sid);
+ p.sid=sid;if(focus)p.cursor[sid]=focus;save();
+ const lesson=chosen(sid),unit=lesson.unit,index=list.indexOf(lesson),size=Math.min(p.count,list.length-index);
+ const flagged=list.filter(l=>p.flags[l.id]);
+ const units=[...new Set(list.map(l=>l.unit))];
+ const option=(label,n,sel)=>`<option value="${n}" ${sel?'selected':''}>${esc(label)}</option>`;
+ shell('课前预习',s.color,`<div class="card study" style="--ink:${s.color}">
+ <div class="bookTabs">${SUBJECTS.map(x=>`<button data-book="${x.id}" aria-pressed="${x===s}">${x.icon} ${x.name}<small>${reportPrep(x.id)} 张</small></button>`).join('')}</div>
+ <div class="brief">${buddy(i)}<div><b>${prepBooks[i]} · 四年级上册</b><p>${friends[i].name}陪你翻课本。选好下次要学的内容，试一试，再把没懂的地方记下来。</p></div></div>
+ <div class="bookFields"><label>单元或实践活动<select id="unit">${units.map((u,n)=>option(u,n,u===unit)).join('')}</select></label>
+ <label>从这里开始<select id="lesson">${list.map((l,n)=>l.unit===unit?option((p.flags[l.id]?'？ ':p.done[l.id]?'✓ ':'')+l.title,n,l===lesson):'').join('')}</select></label></div>
+ <div class="loadRow"><b>每次预习</b>${[1,3,5].map(n=>`<button data-size="${n}" aria-pressed="${n===p.count}">${n} 张</button>`).join('')}<label><input type="checkbox" id="autoPlan" ${p.auto?'checked':''}> 完成后顺延</label></div>
+ <div class="center"><button class="bigbtn go" id="beginPrep">出发 · ${size} 张卡 →</button></div>
+ <p class="muted center">从选定课题起按顺序预习，可跨单元。每张首次完成得 1 星，不计入闯关正确率。上册和经典练习分别保存进度。</p>
+ ${flagged.length?`<div class="myFlags">🙋 想问老师 · ${flagged.length} 张 ${flagged.map(l=>`<button data-flagged="${list.indexOf(l)}">${esc(l.title)}</button>`).join('')}</div>`:''}
+ <details><summary>查看本次安排及教材说明</summary><ol>${list.slice(index,index+size).map(l=>'<li>'+esc(l.unit)+' · '+esc(l.title)+'</li>').join('')}</ol>依据四上目录整理，卡片是原创导学和自测。请结合课本阅读，老师的具体课时安排可手动选择。设置保存在本机。<br>${sid==='english'?'<a href="https://www.pep.com.cn/zslth/yyptzy/xypep/4s/" target="_blank" rel="noopener noreferrer">人教社英语配套资源 ↗</a>':''}</details></div>`);
+ each('[data-book]',b=>b.onclick=()=>prepHub(b.dataset.book));
+ $('unit').onchange=e=>prepHub(sid,list.find(l=>l.unit===units[+e.target.value]).id);
+ $('lesson').onchange=e=>prepHub(sid,list[+e.target.value].id);
+ each('[data-size]',b=>b.onclick=()=>{p.count=+b.dataset.size;prepHub(sid)});
+ $('autoPlan').onchange=e=>{p.auto=e.target.checked;save()};
+ on('beginPrep',()=>launchGuide(sid,index,size,false));
+ each('[data-flagged]',b=>b.onclick=()=>launchGuide(sid,+b.dataset.flagged,1,true))
+}
+function launchGuide(sid,start,size,reread){
+ const p=plan(),list=bookList(sid),s=subj(sid),i=SUBJECTS.indexOf(s),cards=list.slice(start,start+size);
+ let pos=0,newStars=0;
+ function show(){
+  const l=cards[pos],id=l.id,answer=l.good;
+  if(!reread&&p.auto){p.cursor[sid]=id;save()}
+  shell('预习 · '+s.name,s.color,`<div class="card study" style="--ink:${s.color}"><div class="stage"><b>${esc(l.unit)}</b><span>${pos+1} / ${cards.length} 张</span></div>
+   <h2>${esc(l.title)}</h2><div class="brief">${buddy(i)}<div><b>今天要学会</b><p>${esc(l.goal)}</p></div></div>
+   <p class="do">📖 翻开课本，动手试试<br><b>${esc(l.task)}</b> ${l.say&&canSpeak()?'<button id="guideSay" class="hear">🔊 听一听</button>':''}</p>
+   <h3>小试一下 · ${esc(l.q)}</h3>
+   <div class="tryAnswers">${shuffle([answer,l.bad]).map(v=>`<button data-choice>${esc(v)}</button>`).join('')}</div>
+   <div id="reason" role="status"></div><div class="row cen"><button id="questionMark" class="plain"></button><button id="catalog" class="plain">回目录</button><button class="bigbtn go" hidden id="cardNext">${pos===cards.length-1?'完成预习':'下一张 →'}</button></div></div>`);
+  function label(){ $('questionMark').textContent=p.flags[id]?'✓ 我弄懂了':'🙋 想问老师'; }
+  label();on('questionMark',()=>{if(p.flags[id])delete p.flags[id];else p.flags[id]=1;save();label()});
+  on('guideSay',()=>speak(l.say));on('catalog',()=>prepHub(sid));
+  let passed=false;
+  each('[data-choice]',b=>b.onclick=()=>{
+   if(passed||b.disabled)return;
+   const ok=b.textContent===answer;
+   $('reason').textContent=(ok?'答对了！ ':'看完提示再试一次。 ')+l.why;
+   b.classList.add(ok?'rightChoice':'lookAgain');b.disabled=true;
+   if(!ok){p.flags[id]=1;save();label();return}
+   passed=true;each('[data-choice]',v=>v.disabled=true);sndRight();
+   if(!p.done[id]){p.done[id]=dayNum();newStars++;flyStar(b);$('reason').textContent+='　⭐ +1'}
+   if(!reread&&p.auto)p.cursor[sid]=(list[start+pos+1]||l).id;
+   save();checkBadges();app.querySelector('.starbox').textContent='⭐ '+totalStars();$('cardNext').hidden=false;$('cardNext').focus()
+  });
+  on('cardNext',()=>{if(!passed)return;pos++;if(pos<cards.length)show();else finishGuide()})
+ }
+ function finishGuide(){
+  let missing=cards.filter(l=>p.flags[l.id]),next=list[start+cards.length];
+  shell('预习小结',s.color,`<div class="card study center">${buddy(i)}<h2>读完 ${cards.length} 张 · 新得 ${newStars} 颗星</h2><p>${s.name}已完成 ${reportPrep(sid)} 张</p>
+  ${missing.length?'<div class="myFlags">还想问老师：'+missing.map(l=>esc(l.title)).join('、')+'</div>':'<p>合上课本，说说刚学到的一件事吧！</p>'}
+  <div class="row cen"><button class="bigbtn" id="toList">选课与设置</button>${!reread&&next?'<button id="morePrep" class="bigbtn go">继续下一组 →</button>':''}</div></div>`);
+  on('toList',()=>prepHub(sid));on('morePrep',()=>launchGuide(sid,start+cards.length,p.count,false));if(newStars)confetti()
+ }
+ show()
+}
+
 function skyHome(){
 let a=flight(),k=tier(),p=k===4?100:100*(a.cups-gates[k])/(gates[k+1]-gates[k]),n=Object.keys(S.wrong).length;
 app.innerHTML=`<main class="sky"><header><button id="hangar">${ship(a.skin)}<span>${ranks[k]}飞行员<small>换座驾 ›</small></span></button><strong>学习乐园<small>${classic?'经典练习':'四年级上册'} · 云岛大冒险</small></strong><div>⭐ ${totalStars()} <button class="musicCtl" aria-label="背景音乐"></button><button id="audio" aria-label="音效">${S.sound?'🔊':'🔇'}</button></div></header>
 <section class="atlas"><svg class="route" viewBox="0 0 1000 280" preserveAspectRatio="none"><path d="M135 164 Q235 35 370 105T628 172T876 94" fill="none" stroke="white" stroke-width="5" stroke-dasharray="9 11"/></svg>
 ${SUBJECTS.map((s,i)=>`<button class="island globe" data-s="${s.id}" style="--h:${hues[i]};--d:-${i*.91}s">${land(i)}<b>${s.name} · ${worlds[i]}<small>⭐ ${subjStars(s.id)} / ${s.levels.length*3}　${s.levels.length} 关</small></b></button>`).join('')}</section>
 <div class="modes"><button id="race">${ship(a.skin)}<span>云端竞速杯 <small>🏆 ${a.cups}　${k===4?'钻石巅峰':'再赢 '+(gates[k+1]-a.cups)+' 场升'+ranks[k+1]}<i><em style="width:${p}%"></em></i></small></span><b>去比赛 ›</b></button><button id="fly">✈ 穿云摘星<small>30 秒 · 最高 ${a.record||0} 星</small></button><button id="go-review">📅 今日复习<small>${S.reviewDays.includes(dayNum())?'已完成 ✓':'5 分钟 · 热身挑战'}</small></button></div>
-${postBar()}<nav>${[['wrong','📒','错题本'+(n?' '+n:'')],['badges','🏅','奖章墙'],['prog','📊','进度'],['set','⚙️','设置']].map(([id,ico,label])=>`<button id="go-${id}">${ico} ${label}</button>`).join('')}<button id="switch">${classic?"上册练习":"经典练习"}</button></nav></main>`;
+<div class="mailRow">${prepHome()}${postBar()}</div><nav>${[['wrong','📒','错题本'+(n?' '+n:'')],['badges','🏅','奖章墙'],['prog','📊','进度'],['set','⚙️','设置']].map(([id,ico,label])=>`<button id="go-${id}">${ico} ${label}</button>`).join('')}<button id="switch">${classic?"上册练习":"经典练习"}</button></nav></main>`;
 window.scrollTo(0,0);each('.globe',b=>b.onclick=()=>viewIsland(b.dataset.s));
-refreshSky();syncMusicButton();on('post',()=>readLetter(suggested()));on('switch',()=>{location.hash=classic?'':'classic';location.reload()});
+refreshSky();syncMusicButton();on('prep',()=>prepHub());on('post',()=>readLetter(suggested()));on('switch',()=>{location.hash=classic?'':'classic';location.reload()});
 on('audio',()=>{S.sound=!S.sound;save();viewHome()});on('fly',freeFly);on('hangar',garage);on('race',()=>lobby());on('go-review',startReview);on('go-wrong',viewWrong);on('go-badges',viewBadges);on('go-prog',viewProgress);on('go-set',viewSettings)
 }
 function garage(){
@@ -367,14 +452,15 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
     const ni=SUBJECTS.indexOf(s);
     if(classic)h=panda('经典练习 · '+s.name+'岛','small');
     h+='<button class="sender" id="letter">'+buddy(ni)+friends[ni].name+' · '+statusText(ni)+' ›</button>';
+    h+='<button class="prepLink" id="book">📖 '+s.name+'上册预习 · '+reportPrep(sid)+' 张</button>';
     h += '<div class="path" style="--c:' + s.color + ';--l:' + s.light + '">';
     s.levels.forEach(function (lv, i) {
-      var d = levelData(sid, i), open = true;
+      var d = levelData(sid, i), open = unlocked(sid,i);
       h += '<button class="stop' + (open ? '' : ' locked') + (i % 2 ? ' right' : '') + '" data-l="' + i + '"' + (open ? '' : ' disabled') + '>' +
         '<span class="sn">' + (open ? i + 1 : '🔒') + '</span><span class="st"><b>第' + (i + 1) + '站</b>　' + esc(lv.title) +
         '<br><span class="ss">' + starStr(d.stars, 3) + '</span></span></button>';
     });
-    h += '</div><div class="games"><div class="gtitle">🎮 原版拓展游戏 · 不限册次</div>';
+    h += '</div><div class="games"><div class="gtitle">🎮 ' + (classic?'经典拓展游戏 · 不限册次':'学科小游戏') + '</div>';
     gamesOf(sid).forEach(function (g) {
       var gd = S.games[g.id];
       h += '<button class="game" data-g="' + g.id + '"><span class="gi">' + g.icon + '</span><b>' + esc(g.name) + '</b><span class="gd">' + esc(g.desc) +
@@ -382,7 +468,7 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
     });
     h += '</div>';
     shell(s.icon + ' ' + s.name + '岛', s.color, h);
-    on('letter',()=>readLetter(ni));
+    on('book',()=>prepHub(sid));on('letter',()=>readLetter(ni));
     each('.stop', function (b) { b.onclick = function () { if (!b.disabled) viewIntro(sid, +b.getAttribute('data-l')); }; });
     each('.game', function (b) { b.onclick = function () { startGame(sid, b.getAttribute('data-g')); }; });
   }
@@ -416,14 +502,16 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
     viewQuestion();
   }
   function startReview() {
-    var due = shuffle(dueWrong()).slice(0, 6), pool = [];
+    var due = shuffle(dueWrong()).slice(0, 10), pool = [];
     SUBJECTS.forEach(function (s) {
       s.levels.forEach(function (lv, li) {
-        if (levelData(s.id, li).plays > 0 || li === 0) lv.qs.forEach(function (q, qi) { var id = qid(s.id, li, qi); if (due.indexOf(id) < 0) pool.push(id); });
+        if (levelData(s.id, li).plays > 0 || li === 0) lv.qs.forEach(function (q, qi) { var id = qid(s.id, li, qi); if (!S.wrong[id]) pool.push(id); });
       });
     });
+    if(pool.length+due.length<10)SUBJECTS.forEach(s=>s.levels.forEach((l,k)=>l.qs.forEach((q,j)=>{const id=qid(s.id,k,j);if(!S.wrong[id]&&!pool.includes(id))pool.push(id)})));
     var list = due.concat(shuffle(pool).slice(0, 10 - due.length));
-    R = { mode: 'review', title: '📅 今日复习', color: '#0ea5e9', list: shuffle(list), i: 0, right: 0, marks: [], ends: Date.now() + 5 * 60 * 1000 };
+    if(!list.length){toast('今天没有到期的错题，稍后再来吧');return}
+    R = { mode: 'review', title: '📅 今日复习', color: '#0ea5e9', list: list, i: 0, right: 0, marks: [], ends: Date.now() + 5 * 60 * 1000 };
     viewQuestion();
   }
 
@@ -442,7 +530,7 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
     if (q.t === 'in') {
       if(f.s.id==='english') h+='<div class="inrow"><input id="ans" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="输入英文单词"></div><button class="bigbtn pk sub" id="sub">提交 ✔</button>';else h += '<div class="inrow"><input id="ans" autocomplete="off" inputmode="decimal" placeholder="写下答案"></div>' + keypad('sub', '提交 ✔');
     } else {
-      var opts = q.fix ? q.o.slice() : shuffle(q.o); R.opts = opts;
+      var opts = shuffle(q.o); R.opts = opts;
       h += '<div class="opts">';
       opts.forEach(function (o, i) { h += '<button class="opt" data-i="' + i + '"><span class="k">' + (i + 1) + '</span>' + esc(o) + '</button>'; });
       h += '</div>';
@@ -455,7 +543,7 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
     if (q.t === 'in') {
       var inp = $('ans');
       bindKeypad(inp, function () { if (!R.done) { if (!inp.value.trim()) { toast('先写下答案哦'); return; } answer(inp.value); } });
-      inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); if (R.done) next(); else if (inp.value.trim()) answer(inp.value); } };
+      inp.onkeydown = function (e) { if (e.key === 'Enter' && !e.repeat && !e.isComposing) { e.preventDefault(); if (R.done) next(); else if (inp.value.trim()) answer(inp.value); } };
       if (inp.focus) inp.focus();
     } else {
       each('.opt', function (b) { b.onclick = function () { if (!R.done) answer(R.opts[+b.getAttribute('data-i')], b); }; });
@@ -465,7 +553,7 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
   function tickTimer() {
     if (!R || !R.ends) return;
     var el = $('timer'); if (!el) return;
-    var left = Math.max(0, Math.round((R.ends - Date.now()) / 1000));
+    var left = Math.max(0, Math.ceil((R.ends - Date.now()) / 1000));if(!left){el.textContent='时间到 · 做完本题结束';if($('next'))$('next').textContent='看成绩 →';return}
     el.textContent = '⏰ ' + Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2);
     clearTimeout(tickTimer._t); if (left > 0) tickTimer._t = setTimeout(tickTimer, 1000);
   }
@@ -537,8 +625,9 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
     checkBadges();
   }
   function next() {
+    if(!R||!R.done||R.closed)return;R.done=false;
     if (R.i < R.list.length - 1 && !(R.ends && Date.now() >= R.ends)) { R.i++; viewQuestion(); }
-    else { R.list = R.list.slice(0, R.i + 1); viewResult(); }
+    else { R.list = R.list.slice(0, R.i + 1); R.closed=true;viewResult(); }
   }
 
   function flyStar(el) {
@@ -586,13 +675,13 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
       if (stars === 3) { confetti(); sndWin(); }
     } else {
       if (R.mode === 'review') { var t = dayNum(); if (S.reviewDays.indexOf(t) < 0) S.reviewDays.push(t); save(); }
-      var left = Object.keys(S.wrong).length;
+      var left = Object.keys(S.wrong).length,more=Object.keys(S.wrong).some(id=>findQ(id)&&(!R.sid||id.startsWith(R.sid+'-')));
       h = '<div class="card center result"><div class="big pop">' + (R.mode === 'review' ? '📅' : '📒') + '</div>' +
         panda(R.mode === 'review' ? '今日复习完成！每天一点点，记得牢牢的！' : (left ? '继续加油，错题会越来越少！' : '错题本清空啦，你真棒！'), 'happy') +
         '<p class="score">答对 <b>' + R.right + '</b> / ' + R.list.length + ' 题</p>' +
         '<p class="muted">错题本里还有 ' + left + ' 道题' + (dueWrong().length ? '，其中 ' + dueWrong().length + ' 道今天该复习' : '') + '。</p>' +
         '<div class="row cen"><button class="bigbtn" id="r-home">回地图</button>' +
-        (R.mode === 'wrong' && left ? '<button class="bigbtn go" id="r-more">继续练错题</button>' : '') + '</div></div>';
+        (R.mode === 'wrong' && more ? '<button class="bigbtn go" id="r-more">继续练错题</button>' : '') + '</div></div>';
       shell(esc(R.title), R.color, h);
       on('r-home', viewHome);
       on('r-more', function () { startWrong(R.sid); });
@@ -650,7 +739,7 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
           if (done === 5) {
             var secs = Math.round((Date.now() - t0) / 1000), stars = miss <= 1 ? 3 : miss <= 3 ? 2 : 1;
             setTimeout(function () {
-              var list = '<div class="list">'; pairs.forEach(function (p) { list += '<div class="item">' + esc(p[0]) + ' —— <b>' + esc(p[1]) + '</b></div>'; });
+              if(!b.isConnected)return;var list = '<div class="list">'; pairs.forEach(function (p) { list += '<div class="item">' + esc(p[0]) + ' —— <b>' + esc(p[1]) + '</b></div>'; });
               gameDone(sid, g, stars, '用时 ' + secs + ' 秒，配错 ' + miss + ' 次', { html: list + '</div>' });
             }, 500);
           }
@@ -680,16 +769,16 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
     var inp = $('ans');
     function show() { $('sp-q').textContent = cur.q + ' = ?'; inp.value = ''; inp.className = ''; }
     function submit() {
-      if (over || !inp.value.trim()) return;
-      if (+normAns(inp.value) === cur.a) { right++; sndRight(); flyStar(inp); }
+      if (over || Date.now()>=ends || !inp.value.trim()) return;
+      if (/^\d+$/.test(normAns(inp.value)) && +normAns(inp.value) === cur.a) { right++; sndRight(); flyStar(inp); }
       else { wrong++; sndWrong(); missed.push(cur.q + ' = ' + cur.a); toast(cur.q + ' = ' + cur.a, 1200); }
       $('sp-r').textContent = '✔ ' + right; cur = makeCalc(); show();
     }
     bindKeypad(inp, submit);
-    inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } };
+    inp.onkeydown = function (e) { if (e.key === 'Enter' && !e.repeat && !e.isComposing) { e.preventDefault(); submit(); } };
     show(); if (inp.focus) inp.focus();
     (function tick() {
-      var el = $('sp-t'); if (!el) { over = true; return; }
+      var el = $('sp-t'); if (!el || !inp.isConnected) { over = true; return; }
       var left = Math.max(0, Math.ceil((ends - Date.now()) / 1000)); el.textContent = left;
       if (left > 0) { setTimeout(tick, 250); return; }
       over = true;
@@ -715,7 +804,7 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
       }
       h += '</div><div id="fb"></div></div>';
       shell(g.icon + ' ' + esc(g.name), s.color, h, { confirmLeave: true });
-      if (talk) { on('p-say', function () { speak(w[0]); }); setTimeout(function () { speak(w[0]); }, 300); }
+      if (talk) { on('p-say', function () { speak(w[0]); }); let playback=$('p-say');setTimeout(function () { if(playback.isConnected&&!$('next'))speak(w[0]); }, 300); }
       each('[data-w]', function (b) {
         b.onclick = function () {
           if (b.disabled) return;
@@ -768,7 +857,7 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
         b.onclick = function () {
           if (b.disabled) return;
           var ok = b.getAttribute('data-b') === it[1];
-          if (ok) { sndRight(); flyStar(b); i++; if (i < items.length) setTimeout(round, 350); else setTimeout(function () { gameDone(sid, g, miss <= 1 ? 3 : miss <= 3 ? 2 : 1, '全部分好啦！错了 ' + miss + ' 次'); }, 400); each('.bin', function (x) { x.disabled = true; }); b.classList.add('right'); }
+          if (ok) { sndRight(); flyStar(b); i++; if (i < items.length) setTimeout(()=>{if(b.isConnected)round()}, 350); else setTimeout(function () { if(!b.isConnected)return;gameDone(sid, g, miss <= 1 ? 3 : miss <= 3 ? 2 : 1, '全部分好啦！错了 ' + miss + ' 次'); }, 400); each('.bin', function (x) { x.disabled = true; }); b.classList.add('right'); }
           else { miss++; sndWrong(); b.classList.add('shake'); setTimeout(function () { b.classList.remove('shake'); }, 400);
             $('fb').innerHTML = '<div class="fb no">「' + esc(it[0]) + '」属于：<b>' + esc(it[1] === 'a' ? set.a : set.b) + '</b>，再试一次！</div>'; }
         };
@@ -795,7 +884,7 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
     ids.sort(function (a, b) { return S.wrong[a].due - S.wrong[b].due; }).forEach(function (id) {
       var f = findQ(id), w = S.wrong[id], dd = w.due - today;
       h += '<div class="item"><span class="tag" style="background:' + f.s.color + '">' + f.s.name + '</span><b>' + esc(f.q.q) + '</b><br>' +
-        '正确答案：<b style="color:#16a34a">' + esc(correctText(f.q)) + '</b>　<span class="muted">你答过：' + esc(w.last || '') + '</span><br>' +
+        '正确答案：<b style="color:#16a34a">' + esc(correctText(f.q)) + '</b>　<span class="muted">你答过：' + esc(f.q.q.includes('不教胡马度阴山') && /^ji[āà]o$/.test(w.last) ? '旧版读音题，现改练字义' : w.last || '') + '</span><br>' +
         '<span class="muted">💡 ' + esc(f.q.e) + '</span><br><span class="chip">' + (dd <= 0 ? '⏰ 今天复习' : dd + ' 天后复习') + ' · 已连对 ' + (w.streak || 0) + '/2</span></div>';
     });
     h += '</div>';
@@ -833,12 +922,12 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
       var line = s.levels.map(function (lv, i) { var d = levelData(s.id, i); return '第' + (i + 1) + '站 ' + (d.plays ? starStr(d.stars, 3) + '（最好 ' + d.best + '/' + lv.qs.length + '）' : '未玩'); }).join('　');
       h += '<div class="item"><span class="tag" style="background:' + s.color + '">' + s.name + '</span>' + line + '</div>';
     });
-    shell('📊 学习进度', '', h + '</div></div>');
+    shell('📊 学习进度', '', '<div class="card"><b>上册预习 · ⭐ '+prepStars()+'</b><p>'+SUBJECTS.map(s=>s.name+' '+reportPrep(s.id)).join('　')+'</p><div class="muted">星星合计包含关卡、小游戏和预习。预习不计入答题正确率。</div><button class="prepLink" id="prepSet">打开预习目录</button></div>'+h + '</div></div>');on('prepSet',()=>prepHub());
   }
 
   /* ================= 设置 ================= */
   function updInfo() {
-    var X = window.XXLY; if (!X) return '当前版本：第 3 版';
+    var X = window.XXLY; if (!X) return '当前版本：第 4 版';
     var t = '当前版本：第 ' + X.running + ' 版' + (X.source === 'update' ? '（已在线更新）' : '');
     if (X.pending) t += '；已下载第 ' + X.pending.version + ' 版，关掉再打开就能用';
     if (X.lastCheck) { var d = new Date(X.lastCheck); t += '；上次检查：' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
@@ -847,9 +936,9 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
   function viewSettings() {
     var h = '<div class="card"><div class="row"><b>音效：</b><button class="bigbtn small ' + (S.sound ? 'go' : 'gray') + '" id="snd">' + (S.sound ? '开' : '关') + '</button></div>' +
       '<hr><div class="row"><b>背景音乐</b><button class="musicCtl"></button><label>音量 <input id="musicvol" type="range" min="0" max="100" value="'+Math.round((S.volume??0.24)*100)+'"></label></div><p class="muted">英文朗读时音乐会变轻。切换窗口时，隐藏页面的音乐暂停。</p><hr><b>在线更新</b><p id="upd-info" class="muted">'+updInfo()+'</p><button class="bigbtn small" id="upd">检查更新</button> <span id="upd-msg" role="status"></span>' +
-      '<hr><b>家长区</b><p class="muted">清空后，当前模式的伙伴回礼、奖杯、座驾、星星、关卡、错题、奖章都会归零。</p><button class="bigbtn small gray" id="reset">清空学习进度</button>' +
+      '<hr><b>家长区</b><p class="muted">清空后，当前模式的预习、伙伴回礼、奖杯、座驾、星星、关卡、错题、奖章都会归零。</p><button class="bigbtn small gray" id="reset">清空学习进度</button>' +
       '<hr><p class="muted">学习乐园不收集任何信息，进度只保存在这台电脑的浏览器里。上册与经典练习的存档分开保存。启动后自动检查 GitHub 更新，下载完成后下次打开生效，断网仍能玩本机版本。</p></div>';
-    shell('⚙️ 设置', '', h);
+    shell('⚙️ 设置', '', '<button class="prepLink" id="prepSet">📖 预习设置 · 选择学科、起点和卡片数</button>'+h);on('prepSet',()=>prepHub());
     syncMusicButton();$('musicvol').oninput=function(){S.volume=+this.value/100;save();mix()};
     on('snd', function () { S.sound = !S.sound; save(); viewSettings(); });
     on('upd', function () {
@@ -859,13 +948,13 @@ shell('穿云摘星','',`<div class="card center"><div class="versus">${ship(a.s
       XXLY.checkUpdate(true).then(function () { ub.disabled = false; var el = $('upd-info'); if (el) el.textContent = updInfo(); });
     });
     on('reset', function () {
-      if (confirm('确定要清空全部学习进度吗？这一步不能撤销。')) { var snd = S.sound; let {music,volume}=S;S = blank();S.music=music;S.volume=volume; S.sound = snd; S.seenIntro = true; save(); toast('已清空'); viewHome(); }
+      if (confirm('确定要清空当前模式的全部学习进度吗？这一步不能撤销。')) { var snd = S.sound; let {music,volume}=S;S = blank();S.music=music;S.volume=volume; S.sound = snd; COMBO=0; R=null; S.seenIntro = true; save(); toast('已清空'); viewHome(); }
     });
   }
 
   /* ================= 键盘快捷键 ================= */
   document.addEventListener('keydown', function (e) {
-    if (e.target && e.target.tagName === 'INPUT') return;
+    if(e.repeat||e.isComposing||e.altKey||e.metaKey||e.ctrlKey||e.target?.matches('input,select,textarea'))return;
     if (e.key === 'Enter' && e.target && e.target.tagName === 'BUTTON') return;
     if (/^[1-4]$/.test(e.key)) { var b = app.querySelectorAll('.opt:not([disabled])')[+e.key - 1]; if (b) b.click(); }
     else if (e.key === 'Enter') { var n = $('next'); if (n) { e.preventDefault(); n.click(); } }
